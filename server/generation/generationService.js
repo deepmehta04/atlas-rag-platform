@@ -1,4 +1,5 @@
 import { ValidationError } from '../errors.js';
+import { topRetrievalScore } from '../retrieval/retrievalScore.js';
 import { buildFallbackPrompt } from './promptBuilder.js';
 
 function computeOverlap(question, chunks) {
@@ -90,7 +91,7 @@ export function createGenerationService({
       });
 
       const sources = retrieval.retrievedContext ?? [];
-      const topSimilarity = sources.length > 0 ? sources[0].similarity : 0;
+      const topSimilarity = topRetrievalScore(sources);
       const overlapCount = sources.length > 0 ? computeOverlap(retrieval.query, sources) : 0;
       const shouldUseRag = sources.length > 0 && topSimilarity >= 0.50 && overlapCount >= 1;
 

@@ -140,14 +140,16 @@ test('summaries distinguish hosted, local, and legacy-unknown vectors', async (t
 
   const repository = new SearchRepository(pool);
 
-  const hosted = await repository.summarizeIncompatibleEmbeddings({
+  const hosted = await repository.summarizeIncompatibleEmbeddingsForUser({
+    userId: 'user-1',
     spaceId: HOSTED_BGE_SPACE.id,
     includeLegacyUnknown: true
   });
   assert.equal(hosted.total, 1);
   assert.deepEqual(hosted.spaces, [{ spaceId: LOCAL_BGE_SPACE.id, chunkCount: 1 }]);
 
-  const local = await repository.summarizeIncompatibleEmbeddings({
+  const local = await repository.summarizeIncompatibleEmbeddingsForUser({
+    userId: 'user-1',
     spaceId: LOCAL_BGE_SPACE.id,
     includeLegacyUnknown: false
   });
@@ -157,7 +159,8 @@ test('summaries distinguish hosted, local, and legacy-unknown vectors', async (t
     { spaceId: 'legacy-unknown', chunkCount: 1 }
   ]);
 
-  const localIncludingLegacy = await repository.summarizeIncompatibleEmbeddings({
+  const localIncludingLegacy = await repository.summarizeIncompatibleEmbeddingsForUser({
+    userId: 'user-1',
     spaceId: LOCAL_BGE_SPACE.id,
     includeLegacyUnknown: true
   });
@@ -241,13 +244,28 @@ test('local search throws EmbeddingSpaceError when user has no compatible embedd
   await tagEmbedding(hostedChunk, HOSTED_BGE_SPACE.id);
   await tagEmbedding(legacyChunk, null);
 
+  const repository = new SearchRepository(pool);
+  const userTwoSummary = await repository.summarizeIncompatibleEmbeddingsForUser({
+    userId: 'user-2',
+    spaceId: LOCAL_BGE_SPACE.id,
+    includeLegacyUnknown: false
+  });
+  assert.equal(userTwoSummary.total, 2);
+
+  const userOneSummary = await repository.summarizeIncompatibleEmbeddingsForUser({
+    userId: 'user-1',
+    spaceId: LOCAL_BGE_SPACE.id,
+    includeLegacyUnknown: true
+  });
+  assert.equal(userOneSummary.total, 1);
+
   const service = createSearchService({
     embeddingProvider: {
       embed: async () => {
         throw new Error('provider should not be called');
       }
     },
-    searchRepository: new SearchRepository(pool),
+    searchRepository: repository,
     space: LOCAL_BGE_SPACE
   });
 

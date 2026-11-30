@@ -20,6 +20,7 @@ export function createRetrievalRouter({ retrievalService }) {
       const result = await retrievalService.retrieve(request.body?.query, {
         topK: request.body?.topK,
         similarityThreshold: request.body?.similarityThreshold,
+        strategy: request.body?.strategy,
         userId
       });
 

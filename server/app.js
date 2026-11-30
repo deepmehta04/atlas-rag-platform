@@ -34,9 +34,11 @@ import { SearchRepository } from './search/searchRepository.js';
 import { createSearchRouter } from './search/routes.js';
 import { createSearchService } from './search/searchService.js';
 import { createRetrievalRouter } from './retrieval/routes.js';
+import { createRetrievalConfig } from './retrieval/config.js';
 import { createRetrievalService } from './retrieval/retrievalService.js';
 import { verifyDatabaseConnection } from './db.js';
 import { authHandler, authMiddleware } from './auth.js';
+import { resolveCorsOptions } from './security/cors.js';
 import { ocrPdf } from './ocr/ocrService.js';
 
 dotenv.config();
@@ -53,6 +55,7 @@ for (const key of REQUIRED_ENV_VARS) {
 const app = express();
 app.set('trust proxy', 1);
 const generationConfig = createGenerationConfig();
+const retrievalConfig = createRetrievalConfig();
 const storageProvider = new LocalStorageProvider();
 const pool = getPool();
 const documentsRepository = new DocumentsRepository(pool);
@@ -107,7 +110,11 @@ const searchService = createSearchService({
   space: embeddingSpace
 });
 const retrievalService = createRetrievalService({
-  searchService
+  searchService,
+  strategy: retrievalConfig.strategy,
+  fusionK: retrievalConfig.fusionK,
+  reranker: retrievalConfig.reranker,
+  rerankCandidateMultiplier: retrievalConfig.rerankCandidateMultiplier
 });
 const generationProvider = new GroqProvider({
   apiKey: generationConfig.groqApiKey,
@@ -139,12 +146,7 @@ const chatService = createChatService({
 
 app.use(helmet());
 app.use(cookieParser());
-app.use(
-  cors({
-    origin: process.env.WEB_ORIGIN ?? true,
-    credentials: true
-  })
-);
+app.use(cors(resolveCorsOptions()));
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 
 const CREDENTIAL_AUTH_PATHS = new Set([

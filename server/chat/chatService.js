@@ -1,5 +1,6 @@
 import { ValidationError } from '../errors.js';
 import { buildFallbackChatPrompt } from '../generation/promptBuilder.js';
+import { topRetrievalScore } from '../retrieval/retrievalScore.js';
 import { parseDocumentIds, selectMessageAttachments } from './messageAttachments.js';
 
 const OCR_QUALITY_THRESHOLD = 0.30;
@@ -365,7 +366,7 @@ export function createChatService({
         }
       }
 
-      const topSimilarity = sources.length > 0 ? sources[0].similarity : 0;
+      const topSimilarity = topRetrievalScore(sources);
       const overlapCount = sources.length > 0 ? computeOverlap(normalizedMessage, sources) : 0;
       const shouldUseRag = explicitDocMatch || (followUpMatch ? overlapCount >= 1 : (sources.length > 0 && topSimilarity >= 0.50));
 
@@ -578,7 +579,7 @@ export function createChatService({
         }
       }
 
-      const topSimilarity = sources.length > 0 ? sources[0].similarity : 0;
+      const topSimilarity = topRetrievalScore(sources);
       const overlapCount = sources.length > 0 ? computeOverlap(normalizedMessage, sources) : 0;
       const shouldUseRag = explicitDocMatch || (followUpMatch ? overlapCount >= 1 : (sources.length > 0 && topSimilarity >= 0.50));
 
