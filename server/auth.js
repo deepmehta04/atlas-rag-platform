@@ -4,6 +4,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { pgSchema, text, boolean, timestamp, index } from "drizzle-orm/pg-core";
 import { Pool } from "pg";
 import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
+import { resolveAllowedOrigins } from "./security/cors.js";
 
 const authSchema = pgSchema("better_auth");
 
@@ -83,7 +84,7 @@ export const authDb = drizzle(authDbPool, {
 });
 
 const authServerBaseURL = process.env.BETTER_AUTH_URL ?? "http://localhost:8787";
-const trustedFrontendOrigin = process.env.WEB_ORIGIN ?? "http://localhost:5173";
+const trustedFrontendOrigins = resolveAllowedOrigins();
 
 export const auth = betterAuth({
   baseURL: authServerBaseURL,
@@ -104,7 +105,7 @@ export const auth = betterAuth({
     minPasswordLength: 8,
   },
 
-  trustedOrigins: [trustedFrontendOrigin],
+  trustedOrigins: trustedFrontendOrigins,
 
   advanced: {
     defaultCookieAttributes: {
