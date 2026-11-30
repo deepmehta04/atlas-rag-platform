@@ -98,14 +98,9 @@ export function recallAtK(retrieved = [], relevanceMap, k = DEFAULT_K) {
 
 export function precisionAtK(retrieved = [], relevanceMap, k = DEFAULT_K) {
   const window = retrieved.slice(0, k);
-
-  if (window.length === 0) {
-    return null;
-  }
-
   const relevant = window.filter((item) => matchedRelevanceKey(item, relevanceMap) !== null).length;
 
-  return relevant / window.length;
+  return relevant / k;
 }
 
 export function hitAtK(retrieved = [], relevanceMap, k = DEFAULT_K) {
@@ -124,10 +119,16 @@ export function reciprocalRank(retrieved = [], relevanceMap) {
 
 export function dcgAtK(retrieved = [], relevanceMap, k = DEFAULT_K) {
   let dcg = 0;
+  const matchedKeys = new Set();
   const window = retrieved.slice(0, k);
 
   for (let index = 0; index < window.length; index += 1) {
-    const grade = gradeForItem(window[index], relevanceMap);
+    const key = matchedRelevanceKey(window[index], relevanceMap);
+    if (key === null || matchedKeys.has(key)) {
+      continue;
+    }
+    matchedKeys.add(key);
+    const grade = relevanceMap.get(key) ?? 0;
     dcg += ((2 ** grade) - 1) / Math.log2(index + 2);
   }
 
@@ -154,7 +155,12 @@ export function ndcgAtK(retrieved = [], relevanceMap, k = DEFAULT_K) {
 }
 
 export function topSimilarity(retrieved = []) {
-  return retrieved.length > 0 ? Number(retrieved[0]?.similarity ?? 0) : 0;
+  if (retrieved.length === 0) {
+    return 0;
+  }
+
+  const score = Number(retrieved[0]?.relevanceScore ?? retrieved[0]?.similarity ?? 0);
+  return Number.isFinite(score) ? score : 0;
 }
 
 export function mean(values = []) {

@@ -94,7 +94,7 @@ test('recallAtK returns null when there is nothing relevant', () => {
   assert.equal(recallAtK([{ documentId: 'x', chunkIndex: 0 }], new Map(), 5), null);
 });
 
-test('precisionAtK divides by the window size actually returned', () => {
+test('precisionAtK divides by fixed k, not the number of results returned', () => {
   const map = toRelevanceMap({ relevance: [{ documentId: 'a', chunkIndex: 0 }] });
   const retrieved = [
     { documentId: 'a', chunkIndex: 0 },
@@ -102,8 +102,8 @@ test('precisionAtK divides by the window size actually returned', () => {
     { documentId: 'x', chunkIndex: 1 }
   ];
 
-  assert.equal(precisionAtK(retrieved, map, 5), 1 / 3);
-  assert.equal(precisionAtK([], map, 5), null);
+  assert.equal(precisionAtK(retrieved, map, 5), 1 / 5);
+  assert.equal(precisionAtK([], map, 5), 0);
 });
 
 test('hitAtK and reciprocalRank reflect first relevant position', () => {
@@ -143,10 +143,14 @@ test('ndcgAtK equals 1 for an ideal ordering and penalises missing high grades',
   assert.ok(ndcgAtK(shuffled, map, 3) > 0.9 && ndcgAtK(shuffled, map, 3) < 0.91);
 });
 
-test('dcgAtK uses graded gains with log2 discount', () => {
+test('dcgAtK uses graded gains with log2 discount and counts each label once', () => {
   const map = toRelevanceMap({ relevance: [{ documentId: 'a', chunkIndex: 0, grade: 3 }] });
 
   assert.equal(dcgAtK([{ documentId: 'a', chunkIndex: 0 }], map, 1), 7);
+  assert.equal(ndcgAtK([
+    { documentId: 'a', chunkIndex: 0 },
+    { documentId: 'a', chunkIndex: 0 }
+  ], map, 2), 1);
 });
 
 test('topSimilarity returns first similarity or zero', () => {

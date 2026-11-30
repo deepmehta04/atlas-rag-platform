@@ -15,6 +15,7 @@
     "lint": "echo \"Linting will be added after the first slice lands.\"",
     "test": "node --test tests/**/*.test.js",
     "test:integration": "node --test tests/integration/*.test.js",
+    "eval:retrieval": "node scripts/dev/retrieval-eval.mjs",
     "build:model": "node scripts/dev/embedding-artifacts.mjs --cache-dir ./model-cache --download",
     "postinstall": "node scripts/dev/postinstall-embedding-model.mjs"
   },

@@ -1,5 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import { URL } from 'node:url';
+import { URL, pathToFileURL } from 'node:url';
 
 import { Pool } from 'pg';
 
@@ -8,6 +8,7 @@ import { EmbeddingRepository } from '../../server/embeddings/embeddingRepository
 import { createEmbeddingProvider } from '../../server/embeddings/createEmbeddingProvider.js';
 import { assertRuntimeConfigMatchesManifest } from '../../server/embeddings/embeddingManifest.js';
 import { resolveEmbeddingSpaceForProvider } from '../../server/embeddings/embeddingSpaces.js';
+import { resolveSafeEvalTarget, verifySafeEvalTarget } from './lib/safe-target.mjs';
 
 /**
  * Seeds ONLY the new ("action": "seed") documents of the retrieval-evaluation
@@ -18,7 +19,6 @@ import { resolveEmbeddingSpaceForProvider } from '../../server/embeddings/embedd
  * The default target is never inferred from DATABASE_URL.
  */
 
-const SAFE_DB_PATTERN = /(staging|stage|disposable|test|scratch|sandbox|_stg)/i;
 const DEFAULT_PLAN = new URL('./fixtures/retrieval-eval-plan.json', import.meta.url);
 const DEFAULT_OUT = new URL('./fixtures/retrieval-eval-cases.resolved.json', import.meta.url);
 
@@ -47,34 +47,65 @@ function parseArgs(argv) {
   return args;
 }
 
-function resolveTarget({ args, env }) {
-  const raw = args.databaseUrl || env.MIGRATION_DATABASE_URL;
+async function documentExists(queryable, id) {
+  const { rows } = await queryable.query(
+    `
+      SELECT id, user_id, file_name, file_size_bytes, extracted_text, source_type, status, progress
+      FROM documents WHERE id = $1;
+    `,
+    [id]
+  );
 
-  if (!raw) {
-    throw new Error('No target database provided. Pass --database-url or set MIGRATION_DATABASE_URL. This tool never falls back to DATABASE_URL.');
-  }
-
-  if (env.DATABASE_URL && raw === env.DATABASE_URL) {
-    throw new Error('Refusing to run: target URL is identical to DATABASE_URL (production).');
-  }
-
-  const parsed = new URL(raw);
-  const database = decodeURIComponent(parsed.pathname.replace(/^\//, ''));
-
-  if (!SAFE_DB_PATTERN.test(database)) {
-    throw new Error(`Refusing to run: database name "${database}" does not look like a staging/disposable target.`);
-  }
-
-  return { connectionString: raw, safeLabel: `${parsed.hostname}:${parsed.port || '5432'}/${database}`, database };
-}
-
-async function documentExists(pool, id) {
-  const { rows } = await pool.query('SELECT file_name FROM documents WHERE id = $1;', [id]);
   return rows[0] ?? null;
 }
 
-async function insertDocument(pool, { document, userId }) {
-  await pool.query(
+export async function assertSeededDocumentMatches(queryable, existing, { document, userId, chunks, spaceId }) {
+  const expectedBytes = Buffer.byteLength(document.text, 'utf8');
+
+  if (
+    existing.file_name !== document.fileName ||
+    existing.user_id !== userId ||
+    existing.extracted_text !== document.text ||
+    Number(existing.file_size_bytes) !== expectedBytes ||
+    existing.source_type !== 'upload' ||
+    existing.status !== 'ready' ||
+    Number(existing.progress) !== 100
+  ) {
+    throw new Error(`Document ${document.id} already exists but does not match the planned seed data; refusing to modify it.`);
+  }
+
+  const { rows } = await queryable.query(
+    `
+      SELECT chunk_index, content, character_count, embedding_space_id, embedding IS NOT NULL AS has_embedding
+      FROM chunks
+      WHERE document_id = $1
+      ORDER BY chunk_index ASC;
+    `,
+    [document.id]
+  );
+
+  if (rows.length !== chunks.length) {
+    throw new Error(`Document ${document.id} already exists with ${rows.length} chunks but the plan expects ${chunks.length}; refusing to modify it.`);
+  }
+
+  for (let index = 0; index < chunks.length; index += 1) {
+    const expected = chunks[index];
+    const row = rows[index];
+
+    if (
+      Number(row.chunk_index) !== expected.chunkIndex ||
+      row.content !== expected.content ||
+      Number(row.character_count) !== expected.characterCount ||
+      row.has_embedding !== true ||
+      row.embedding_space_id !== spaceId
+    ) {
+      throw new Error(`Document ${document.id} chunk ${expected.chunkIndex} does not match the planned seed data; refusing to modify it.`);
+    }
+  }
+}
+
+async function insertDocument(queryable, { document, userId }) {
+  await queryable.query(
     `
       INSERT INTO documents (id, user_id, file_name, file_type, file_size_bytes, storage_path, extracted_text, source_type, status, progress, ready_at, updated_at)
       VALUES ($1, $2, $3, 'text/plain', $4, NULL, $5, 'upload', 'chunking', 0, NULL, now());
@@ -83,11 +114,11 @@ async function insertDocument(pool, { document, userId }) {
   );
 }
 
-async function insertChunks(pool, { documentId, chunks }) {
+async function insertChunks(queryable, { documentId, chunks }) {
   const stored = [];
 
   for (const chunk of chunks) {
-    const { rows } = await pool.query(
+    const { rows } = await queryable.query(
       `
         INSERT INTO chunks (document_id, chunk_index, content, character_count)
         VALUES ($1, $2, $3, $4)
@@ -101,8 +132,8 @@ async function insertChunks(pool, { documentId, chunks }) {
   return stored;
 }
 
-async function markDocumentReady(pool, documentId, spaceId) {
-  const result = await pool.query(
+async function markDocumentReady(queryable, documentId, spaceId) {
+  const result = await queryable.query(
     `
       UPDATE documents
       SET status = 'ready',
@@ -127,15 +158,15 @@ async function markDocumentReady(pool, documentId, spaceId) {
   }
 }
 
-async function resolveMarkersFromDb(pool, { documentId, marker }) {
-  const { rows } = await pool.query(
+async function resolveMarkersFromDb(queryable, { documentId, marker }) {
+  const { rows } = await queryable.query(
     'SELECT chunk_index FROM chunks WHERE document_id = $1 AND position($2 in content) > 0 ORDER BY chunk_index;',
     [documentId, marker]
   );
   return rows.map((row) => Number(row.chunk_index));
 }
 
-async function resolveCases(pool, cases) {
+async function resolveCases(queryable, cases) {
   const resolved = [];
 
   for (const testCase of cases) {
@@ -147,7 +178,7 @@ async function resolveCases(pool, cases) {
     const byChunk = new Map();
 
     for (const rel of testCase.relevance ?? []) {
-      const indices = await resolveMarkersFromDb(pool, { documentId: rel.documentId, marker: rel.marker });
+      const indices = await resolveMarkersFromDb(queryable, { documentId: rel.documentId, marker: rel.marker });
 
       if (indices.length === 0) {
         throw new Error(`Case "${testCase.id}": marker not found in DB for ${rel.documentId}: "${rel.marker}"`);
@@ -174,17 +205,118 @@ function planSeeding(plan) {
   return { seed, reuse };
 }
 
+export async function seedEvalCorpus({ queryable, plan, userId, provider, space, summary }) {
+  if (!Array.isArray(plan.documents) || !Array.isArray(plan.cases)) {
+    throw new Error('Plan must contain "documents" and "cases" arrays.');
+  }
+
+  const { seed, reuse } = planSeeding(plan);
+  const embeddingRepository = new EmbeddingRepository(queryable);
+
+  for (const doc of reuse) {
+    const existing = await documentExists(queryable, doc.id);
+    if (!existing) {
+      throw new Error(`Reused document ${doc.id} is not present in the target database.`);
+    }
+  }
+
+  for (const doc of seed) {
+    const existing = await documentExists(queryable, doc.id);
+    const chunks = chunkText(doc.text, plan.chunking);
+
+    if (existing) {
+      await assertSeededDocumentMatches(queryable, existing, {
+        document: doc,
+        userId,
+        chunks,
+        spaceId: space.id
+      });
+      summary.skipped.push({ id: doc.id, fileName: doc.fileName, reason: 'already present (not modified)' });
+      console.log(`  skipped ${doc.fileName} (already present, untouched)`);
+      continue;
+    }
+
+    await insertDocument(queryable, { document: doc, userId });
+    const stored = await insertChunks(queryable, { documentId: doc.id, chunks });
+    const vectors = await provider.embedMany(chunks.map((chunk) => chunk.content));
+
+    if (vectors.length !== stored.length) {
+      throw new Error(`Embedding count mismatch for ${doc.fileName}.`);
+    }
+
+    for (let index = 0; index < stored.length; index += 1) {
+      if (vectors[index].length !== space.dimensions) {
+        throw new Error(`Unexpected BGE embedding dimension ${vectors[index].length}; expected ${space.dimensions}.`);
+      }
+
+      const updated = await embeddingRepository.updateChunkEmbedding(stored[index].id, vectors[index], {
+        spaceId: space.id,
+        client: queryable
+      });
+
+      if (!updated) {
+        throw new Error(`Chunk ${stored[index].id} disappeared before its ${space.id} embedding was persisted.`);
+      }
+    }
+
+    await markDocumentReady(queryable, doc.id, space.id);
+    summary.inserted.push({ id: doc.id, fileName: doc.fileName, chunks: stored.length });
+    console.log(`  seeded ${doc.fileName} (${stored.length} chunks, ${space.dimensions}-d)`);
+  }
+
+  for (const doc of reuse) {
+    const existing = await documentExists(queryable, doc.id);
+    if (!existing) {
+      throw new Error(`Reused document ${doc.id} disappeared before resolution.`);
+    }
+    const expected = chunkText(doc.text, plan.chunking).length;
+    const { rows } = await queryable.query('SELECT count(*)::int AS n FROM chunks WHERE document_id = $1;', [doc.id]);
+    if (rows[0].n !== expected) {
+      throw new Error(`Reused document ${doc.id} has ${rows[0].n} chunks in DB but the plan expects ${expected}. Aborting to avoid mismatched labels.`);
+    }
+    summary.reused.push({ id: doc.id, fileName: existing.file_name, chunks: rows[0].n });
+  }
+
+  const resolved = await resolveCases(queryable, plan.cases);
+  summary.resolvedCases = resolved.length;
+  return resolved;
+}
+
+export async function seedEvalCorpusInTransaction({ pool, plan, userId, provider, space, summary }) {
+  const client = await pool.connect();
+  let transactionOpen = true;
+
+  try {
+    await client.query('BEGIN');
+    const resolved = await seedEvalCorpus({ queryable: client, plan, userId, provider, space, summary });
+    await client.query('COMMIT');
+    transactionOpen = false;
+    return resolved;
+  } catch (error) {
+    if (transactionOpen) {
+      try {
+        await client.query('ROLLBACK');
+      } catch {
+        transactionOpen = false;
+      }
+    }
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const env = process.env;
-  const target = resolveTarget({ args, env });
+  const target = resolveSafeEvalTarget({ databaseUrl: args.databaseUrl, env });
   const plan = JSON.parse(await readFile(args.plan, 'utf8'));
-  const { seed, reuse } = planSeeding(plan);
 
   if (!Array.isArray(plan.documents) || !Array.isArray(plan.cases)) {
     throw new Error('Plan must contain "documents" and "cases" arrays.');
   }
 
+  const { seed } = planSeeding(plan);
   const summary = {
     target: target.safeLabel,
     dryRun: args.dryRun,
@@ -200,7 +332,9 @@ async function main() {
   if (args.dryRun) {
     const pool = new Pool({ connectionString: target.connectionString, ssl: false });
     try {
-      for (const doc of reuse) {
+      await verifySafeEvalTarget(pool, target);
+
+      for (const doc of plan.documents.filter((entry) => entry.action === 'reuse')) {
         const existing = await documentExists(pool, doc.id);
         if (!existing) {
           throw new Error(`Reused document ${doc.id} is not present in ${target.safeLabel}.`);
@@ -227,75 +361,21 @@ async function main() {
   const provider = createEmbeddingProvider({ providerName: 'local' });
   const space = resolveEmbeddingSpaceForProvider('local', env);
   const pool = new Pool({ connectionString: target.connectionString, ssl: false });
-  const embeddingRepository = new EmbeddingRepository(pool);
 
   try {
+    await verifySafeEvalTarget(pool, target);
     await pool.query('CREATE EXTENSION IF NOT EXISTS vector;');
 
-    for (const doc of reuse) {
-      const existing = await documentExists(pool, doc.id);
-      if (!existing) {
-        throw new Error(`Reused document ${doc.id} is not present in ${target.safeLabel}.`);
-      }
-    }
+    const resolved = await seedEvalCorpusInTransaction({
+      pool,
+      plan,
+      userId: args.userId,
+      provider,
+      space,
+      summary
+    });
 
-    for (const doc of seed) {
-      const existing = await documentExists(pool, doc.id);
-
-      if (existing) {
-        if (existing.file_name !== doc.fileName) {
-          throw new Error(`Document ${doc.id} already exists with a different file name (${existing.file_name}); refusing to overwrite.`);
-        }
-        summary.skipped.push({ id: doc.id, fileName: doc.fileName, reason: 'already present (not modified)' });
-        console.log(`  skipped ${doc.fileName} (already present, untouched)`);
-        continue;
-      }
-
-      await insertDocument(pool, { document: doc, userId: args.userId });
-      const chunks = chunkText(doc.text, plan.chunking);
-      const stored = await insertChunks(pool, { documentId: doc.id, chunks });
-      const vectors = await provider.embedMany(stored.map(() => null).map((_, i) => chunks[i].content));
-
-      if (vectors.length !== stored.length) {
-        throw new Error(`Embedding count mismatch for ${doc.fileName}.`);
-      }
-
-      for (let i = 0; i < stored.length; i += 1) {
-        if (vectors[i].length !== space.dimensions) {
-          throw new Error(`Unexpected BGE embedding dimension ${vectors[i].length}; expected ${space.dimensions}.`);
-        }
-
-        const updated = await embeddingRepository.updateChunkEmbedding(stored[i].id, vectors[i], {
-          spaceId: space.id
-        });
-
-        if (!updated) {
-          throw new Error(`Chunk ${stored[i].id} disappeared before its ${space.id} embedding was persisted.`);
-        }
-      }
-
-      await markDocumentReady(pool, doc.id, space.id);
-
-      summary.inserted.push({ id: doc.id, fileName: doc.fileName, chunks: stored.length });
-      console.log(`  seeded ${doc.fileName} (${stored.length} chunks, 384-d)`);
-    }
-
-    for (const doc of reuse) {
-      const existing = await documentExists(pool, doc.id);
-      if (!existing) {
-        throw new Error(`Reused document ${doc.id} disappeared before resolution.`);
-      }
-      const expected = chunkText(doc.text, plan.chunking).length;
-      const { rows } = await pool.query('SELECT count(*)::int AS n FROM chunks WHERE document_id = $1;', [doc.id]);
-      if (rows[0].n !== expected) {
-        throw new Error(`Reused document ${doc.id} has ${rows[0].n} chunks in DB but the plan expects ${expected}. Aborting to avoid mismatched labels.`);
-      }
-      summary.reused.push({ id: doc.id, fileName: doc.fileName, chunks: rows[0].n });
-    }
-
-    const resolved = await resolveCases(pool, plan.cases);
     await writeFile(args.out, `${JSON.stringify(resolved, null, 2)}\n`, 'utf8');
-    summary.resolvedCases = resolved.length;
 
     console.log(JSON.stringify(summary, null, 2));
     console.log('SEED EVAL CORPUS: OK');
@@ -318,7 +398,9 @@ function previewCases(plan) {
   });
 }
 
-main().catch((error) => {
-  console.error(`seed-eval-corpus: ${error.message}`);
-  process.exitCode = 1;
-});
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  main().catch((error) => {
+    console.error(`seed-eval-corpus: ${error.message}`);
+    process.exitCode = 1;
+  });
+}

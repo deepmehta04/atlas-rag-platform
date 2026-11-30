@@ -1,5 +1,4 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import { URL } from 'node:url';
 
 import { Pool } from 'pg';
 
@@ -13,22 +12,11 @@ import {
   resolveEmbeddingSpaceForProvider,
   voyageSpaceId
 } from '../../server/embeddings/embeddingSpaces.js';
-import {
-  DEFAULT_K,
-  hitAtK,
-  ndcgAtK,
-  noAnswerSummary,
-  precisionAtK,
-  recallAtK,
-  reciprocalRank,
-  round,
-  toRelevanceMap,
-  topSimilarity
-} from './lib/retrieval-metrics.mjs';
+import { evaluateRetrievalCase, summarizeEvaluatedCases } from './lib/retrieval-evaluation.mjs';
+import { resolveSafeEvalTarget, verifySafeEvalTarget } from './lib/safe-target.mjs';
 import { estimateEvaluationUsage } from './lib/token-estimate.mjs';
 
 const SHADOW_TABLE = 'embedding_shadow_chunks';
-const SAFE_DB_PATTERN = /(staging|stage|disposable|test|scratch|sandbox|_stg)/i;
 const BASELINE_SOURCE = 'baseline';
 
 function parseArgs(argv) {
@@ -126,27 +114,6 @@ function parseArgs(argv) {
   }
 
   return args;
-}
-
-function resolveTarget({ args, env }) {
-  const raw = args.databaseUrl || env.MIGRATION_DATABASE_URL;
-
-  if (!raw) {
-    throw new Error('No target database provided. Pass --database-url or set MIGRATION_DATABASE_URL. This tool never falls back to DATABASE_URL.');
-  }
-
-  if (env.DATABASE_URL && raw === env.DATABASE_URL) {
-    throw new Error('Refusing to run: target URL is identical to DATABASE_URL (production).');
-  }
-
-  const parsed = new URL(raw);
-  const database = decodeURIComponent(parsed.pathname.replace(/^\//, ''));
-
-  if (!SAFE_DB_PATTERN.test(database)) {
-    throw new Error(`Refusing to run: database name "${database}" does not look like a staging/disposable target.`);
-  }
-
-  return { connectionString: raw, safeLabel: `${parsed.hostname}:${parsed.port || '5432'}/${database}` };
 }
 
 function toSqlVector(vector) {
@@ -259,37 +226,6 @@ async function queryShadow(pool, { space, vector, topK, documentIds = null }) {
   }));
 }
 
-function evaluateCase(testCase, results, { topK, noAnswerThreshold, minRecall }) {
-  if (testCase.expectNoAnswer) {
-    const similarity = topSimilarity(results);
-    const threshold = Number.isFinite(noAnswerThreshold)
-      ? noAnswerThreshold
-      : (Number.isFinite(testCase.maxSimilarity) ? testCase.maxSimilarity : null);
-
-    return {
-      type: 'no-answer',
-      topSimilarity: round(similarity),
-      threshold,
-      passed: threshold === null ? null : similarity < threshold
-    };
-  }
-
-  const relevanceMap = toRelevanceMap(testCase);
-  const recall = recallAtK(results, relevanceMap, topK);
-  const ndcg = ndcgAtK(results, relevanceMap, topK);
-
-  return {
-    type: 'recall',
-    relevantCount: relevanceMap.size,
-    recallAtK: round(recall),
-    precisionAtK: round(precisionAtK(results, relevanceMap, topK)),
-    mrr: round(reciprocalRank(results, relevanceMap)),
-    ndcgAtK: round(ndcgAtK(results, relevanceMap, topK)),
-    hitAtK: hitAtK(results, relevanceMap, topK),
-    passed: recall !== null && recall >= minRecall
-  };
-}
-
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const env = process.env;
@@ -312,7 +248,7 @@ async function main() {
     return;
   }
 
-  const target = resolveTarget({ args, env });
+  const target = resolveSafeEvalTarget({ databaseUrl: args.databaseUrl, env });
   const selection = resolveSpaceSelection({ args, env });
   const queryCache = args.queryCache ? JSON.parse(await readFile(args.queryCache, 'utf8')) : null;
 
@@ -336,6 +272,8 @@ async function main() {
   };
 
   try {
+    await verifySafeEvalTarget(pool, target);
+
     let cachedVectors = 0;
 
     for (const testCase of cases) {
@@ -358,7 +296,7 @@ async function main() {
         await sleep(args.delayMs);
       }
 
-      const evaluation = evaluateCase(testCase, results, { topK: args.topK, noAnswerThreshold: args.noAnswerThreshold, minRecall: args.minRecall });
+      const evaluation = evaluateRetrievalCase(testCase, results, { topK: args.topK, noAnswerThreshold: args.noAnswerThreshold, minRecall: args.minRecall });
       const returnedSpaces = [...new Set(results.map((r) => r.spaceId))];
 
       summary.cases.push({
@@ -379,76 +317,19 @@ async function main() {
       });
     }
 
-    const recallCases = summary.cases.filter((c) => c.type === 'recall');
-    const noAnswerCases = summary.cases.filter((c) => c.type === 'no-answer');
-    const answerableTop1 = recallCases.map((c) => c.top[0]?.similarity ?? 0);
-    const noAnswerTop1 = noAnswerCases.map((c) => c.topSimilarity);
-
-    // No-answer queries are judged by separability from answerable queries for THIS model,
-    // because absolute cosine thresholds are not comparable across embedding models.
-    const noAnswer = noAnswerSummary({ noAnswerTop1, answerableTop1, threshold: args.noAnswerThreshold });
-
-    for (const entry of noAnswerCases) {
-      entry.separated = noAnswer.separated;
-      entry.minAnswerableTop1 = noAnswer.minAnswerable;
-      entry.passed = noAnswer.separated;
-    }
-
-    const macro = (values) => {
-      const numeric = values.filter((value) => Number.isFinite(value));
-      return numeric.length > 0
-        ? Number((numeric.reduce((sum, value) => sum + value, 0) / numeric.length).toFixed(4))
-        : null;
-    };
-
-    const perKind = {};
-    for (const entry of summary.cases) {
-      const kind = entry.kind ?? 'unlabelled';
-      perKind[kind] ??= { count: 0, passed: 0, recallAtK: [], ndcgAtK: [], mrr: [] };
-      perKind[kind].count += 1;
-      if (entry.passed) {
-        perKind[kind].passed += 1;
-      }
-      if (entry.type === 'recall') {
-        perKind[kind].recallAtK.push(entry.recallAtK);
-        perKind[kind].ndcgAtK.push(entry.ndcgAtK);
-        perKind[kind].mrr.push(entry.mrr);
-      }
-    }
-
-    const perKindMetrics = {};
-    for (const [kind, aggregate] of Object.entries(perKind)) {
-      perKindMetrics[kind] = {
-        count: aggregate.count,
-        passed: aggregate.passed,
-        recallAtK: macro(aggregate.recallAtK),
-        ndcgAtK: macro(aggregate.ndcgAtK),
-        mrr: macro(aggregate.mrr)
-      };
-    }
+    const allSingleSpace = summary.cases.every((c) => c.returnedSpaces.length <= 1);
+    const evaluationSummary = summarizeEvaluatedCases(summary.cases, {
+      topK: args.topK,
+      noAnswerThreshold: args.noAnswerThreshold,
+      allSingleSpace
+    });
 
     summary.metrics = {
-      cases: summary.cases.length,
-      recallCases: recallCases.length,
-      noAnswerCases: noAnswerCases.length,
-      cachedQueryVectors: cachedVectors,
-      recallAtK: macro(recallCases.map((c) => c.recallAtK)),
-      precisionAtK: macro(recallCases.map((c) => c.precisionAtK)),
-      mrr: macro(recallCases.map((c) => c.mrr)),
-      ndcgAtK: macro(recallCases.map((c) => c.ndcgAtK)),
-      hitRateAtK: recallCases.length > 0 ? macro(recallCases.map((c) => (c.hitAtK ? 1 : 0))) : null,
-      answerableTop1Min: noAnswer.minAnswerable,
-      answerableTop1Max: answerableTop1.length > 0 ? round(Math.max(...answerableTop1)) : null,
-      noAnswerTop1: noAnswerTop1[0] ?? null,
-      noAnswerTop1Max: noAnswer.maxNoAnswer,
-      noAnswerSeparated: noAnswer.separated,
-      noAnswerMargin: noAnswer.margin,
-      noAnswerFalsePositiveRate: noAnswer.falsePositiveRate,
-      perKind: perKindMetrics,
-      failures: summary.cases.filter((c) => c.passed === false).map((c) => c.id ?? c.query)
+      ...evaluationSummary.metrics,
+      cachedQueryVectors: cachedVectors
     };
-    summary.allSingleSpace = summary.cases.every((c) => c.returnedSpaces.length <= 1);
-    summary.passed = summary.metrics.failures.length === 0 && summary.allSingleSpace;
+    summary.allSingleSpace = evaluationSummary.allSingleSpace;
+    summary.passed = evaluationSummary.passed;
 
     if (args.out) {
       await writeFile(args.out, `${JSON.stringify(summary, null, 2)}\n`, 'utf8');
