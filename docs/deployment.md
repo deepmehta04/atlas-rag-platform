@@ -16,6 +16,27 @@ dependency on hosted Hugging Face Inference credits; it is not the production
 default. The Voyage provider is opt-in and requires a migration before use (see
 below).
 
+### CORS and trusted origins
+
+`WEB_ORIGIN` is required in production. Set it to one or more absolute
+`http(s)` origins separated by commas, with no path, query, credentials, or
+fragment (for example, `https://app.example.com,https://admin.example.com`).
+The same allowlist configures CORS and Better Auth trusted origins. Missing or
+invalid production values stop startup; they do not fall back to
+`http://localhost:5173`.
+
+### Retrieval defaults
+
+`RETRIEVAL_STRATEGY` defaults to `dense`; valid values are `dense`, `lexical`,
+and `hybrid`. `RETRIEVAL_FUSION_K` (default `60`), `RETRIEVAL_RERANKER`
+(`off` or `term-overlap`, default `off`), and
+`RETRIEVAL_RERANK_CANDIDATE_MULTIPLIER` (default `3`) tune hybrid/rerank
+behavior. Invalid strategy or reranker values stop startup; invalid numeric
+values fall back to defaults. Chat uses these configured defaults; a request to
+`/api/retrieval` may override the strategy per call. Changing the
+strategy changes the source of `relevanceScore` used by the RAG gate, so treat
+it as a reviewed behavior change.
+
 ### Legacy `NULL` provenance
 
 | Variable | Default | Notes |

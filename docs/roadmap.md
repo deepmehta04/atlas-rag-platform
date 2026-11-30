@@ -43,6 +43,10 @@
 - Conversation-scoped search (filter by conversation's attached documents)
 - User-scoped search (filter by user_id)
 - Top-K and similarity threshold limits (configurable, max 12)
+- Lexical full-text search with punctuation sanitisation and OR semantics
+- Dense/lexical/hybrid retrieval strategies with reciprocal rank fusion and optional term-overlap reranking
+- Reproducible 20-case retrieval evaluation and strategy comparison tooling; see
+  [`retrieval-evaluation.md`](./retrieval-evaluation.md)
 
 ### Chat and RAG
 - SSE streaming chat with 15-second heartbeat
@@ -97,6 +101,13 @@
 ### Cross-Site Authentication
 - Recent commit `f6f0b1e` ("fix: enable cross-site auth cookies") and `e4779ef` ("fix: add production start script") indicate ongoing auth configuration issues
 - The `auth.js` sets `sameSite: "none"` with `secure: true`, which requires HTTPS — dev environment may have cookie compatibility issues
+
+### Retrieval Tuning
+- Dense remains the default: measured Recall@5 0.9281, Precision@5 0.2875, MRR 0.9375, nDCG@5 0.9035 on the 20-case synthetic local fixture
+- These synthetic results are not validated real-world performance and do not establish universal superiority; see [`retrieval-evaluation.md`](./retrieval-evaluation.md)
+- Hybrid preserves recall but lowers precision/MRR with equal-weight RRF; fusion weights need tuning before defaulting to it
+- Deterministic term-overlap reranking improves hybrid ordering but reduces recall and needs candidate-threshold tuning
+- No strategy separates answerable from unanswerable queries by score; no-answer rejection remains an open design problem
 
 ### Embedding Cutover Validation
 - The local provider is implemented with pinned Xenova ONNX artifacts, strict cache checks, and sanitized failures

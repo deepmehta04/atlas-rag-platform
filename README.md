@@ -235,7 +235,7 @@ See [`.env.example`](.env.example) for a complete list. Required variables:
 | `GROQ_API_KEY` | Groq API key for LLM generation |
 | `BETTER_AUTH_SECRET` | Session signing secret (`openssl rand -hex 32`) |
 | `BETTER_AUTH_URL` | Auth server base URL |
-| `WEB_ORIGIN` | Frontend URL for CORS (default: `http://localhost:5173`) |
+| `WEB_ORIGIN` | Comma-separated CORS/Better Auth origins; required in production (dev default: `http://localhost:5173`) |
 | `HF_API_KEY` | HuggingFace API key for embeddings |
 
 ---

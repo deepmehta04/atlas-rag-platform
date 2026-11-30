@@ -47,13 +47,14 @@ An architecture diagram should contain the following components and their commun
 - `EmbeddingService` + `EmbeddingRepository` — generates vector embeddings via HuggingFace or local-transformers and stores them in the `embedding` column
 
 **Retrieval Layer:**
-- `SearchService` + `SearchRepository` — accepts a query string, embeds it, runs cosine similarity search via pgvector HNSW index
-- `RetrievalService` — thin wrapper around search that enforces conversation-document scoping
+- `SearchService` + `SearchRepository` — embeds query text for dense cosine search via pgvector HNSW, or runs PostgreSQL full-text lexical search with the same ownership, embedding-space, conversation, and document filters
+- `RetrievalService` — orchestrates `dense`, `lexical`, and `hybrid` strategies, applies reciprocal rank fusion and optional deterministic reranking, and exposes a single `relevanceScore` to downstream gates
+- `rankFusion.js`, `rerankers.js`, `config.js`, and `retrievalScore.js` — RRF, term-overlap reranking, `RETRIEVAL_*` config parsing, and the shared RAG gate score
 
 **Generation Layer:**
 - `GenerationConfig` — parses env-var-based config (model, temperature, topK, etc.)
 - `GroqProvider` — LLM provider for Groq's API (streaming and non-streaming)
-- `GenerationService` — RAG routing: retrieves context, computes term overlap, decides RAG vs. fallback, builds prompts
+- `GenerationService` — RAG routing: retrieves context, uses `topRetrievalScore` plus term overlap to decide RAG vs. fallback, builds prompts
 - `PromptBuilder` — constructs system/user prompts with chunk citation format
 
 **Chat Layer:**
@@ -111,7 +112,7 @@ An architecture diagram should contain the following components and their commun
     - Creates conversation if no ID provided
     - Appends user message to the database
     - Retrieves attached documents for the conversation
-    - Calls `RetrievalService.retrieve` to search for relevant chunks (scoped to the conversation's documents, not all user documents)
+    - Calls `RetrievalService.retrieve` with a user id and conversation id to search scoped chunks; chat does not pass a per-call strategy and uses the configured `RETRIEVAL_STRATEGY` default
     - Calls `GenerationService.generateFromPrompt` with constructed RAG or fallback prompt
     - Streams response tokens via `GroqProvider.generateStream` SSE
     - After stream completes, persists the assistant message with citations to the database
@@ -121,10 +122,11 @@ An architecture diagram should contain the following components and their commun
 
 1. User enters a query in `SearchView`
 2. `useSearch` hook sends `POST /api/search` with `{ query, limit }`
-3. `SearchService.search`:
-    - Embeds the query using the configured embedding provider
-    - Runs `SELECT ... FROM chunks ORDER BY embedding <=> $1 LIMIT $2` via the HNSW index
-4. Returns matching chunks with similarity scores
+3. `SearchService.search`/`searchLexical`:
+    - Dense: embeds the query using the configured embedding provider and runs cosine search via the HNSW index
+    - Lexical: sanitises the query into an OR `tsquery` and ranks with `ts_rank_cd`
+    - Both paths enforce ownership, embedding-space compatibility, conversation scope, and optional document-id scoping
+4. Returns matching chunks with similarity/lexical relevance scores
 
 ---
 
@@ -136,7 +138,7 @@ An architecture diagram should contain the following components and their commun
 │   └── index.js                  # Wraps Express app with serverless-http
 ├── database/
 │   ├── schema.sql                # Full schema (documents, chunks, chat_threads, chat_messages, conversation_documents)
-│   └── migrations/               # 9 sequential SQL migration files
+│   └── migrations/               # Sequential SQL migration files
 ├── server/
 │   ├── index.js                  # Entry point: starts HTTP server, runs startup reconciliation, graceful shutdown
 │   ├── app.js                    # Express app factory: wires all dependencies, mounts middleware and routes
@@ -161,13 +163,17 @@ An architecture diagram should contain the following components and their commun
 │   │   ├── chatService.js        # Chat orchestration: message handling, streaming, context retrieval
 │   │   ├── conversationRepository.js # Chat threads + messages data access
 │   │   └── conversationDocumentRepository.js # Junction table operations
-│   ├── search/                   # Semantic search layer
+│   ├── search/                   # Dense and lexical search layer
 │   │   ├── routes.js             # POST /api/search
-│   │   ├── searchService.js      # Query embedding + vector search orchestration
-│   │   └── searchRepository.js   # pgvector cosine similarity queries
-│   ├── retrieval/                # Retrieval layer (conversation-scoped)
+│   │   ├── searchService.js      # Query embedding, compatibility checks, dense/lexical orchestration
+│   │   └── searchRepository.js   # pgvector cosine and PostgreSQL full-text queries
+│   ├── retrieval/                # Retrieval strategy layer (conversation-scoped)
 │   │   ├── routes.js             # POST /api/retrieval
-│   │   └── retrievalService.js   # Thin wrapper over search with conversation-scope filtering
+│   │   ├── retrievalService.js   # Dense/lexical/hybrid orchestration and threshold filtering
+│   │   ├── rankFusion.js         # Reciprocal rank fusion
+│   │   ├── rerankers.js          # Deterministic term-overlap reranker
+│   │   ├── config.js             # RETRIEVAL_* environment configuration
+│   │   └── retrievalScore.js     # Shared RAG gate score
 │   ├── ingestion/                # Text chunking
 │   │   ├── chunkService.js       # Chunk orchestration
 │   │   ├── chunkRepository.js    # Chunk CRUD
@@ -252,9 +258,9 @@ An architecture diagram should contain the following components and their commun
 **`chunks`** — Text chunks with vector embeddings.
 - `id` (uuid PK), `document_id` (uuid FK -> documents ON DELETE CASCADE)
 - `chunk_index`, `content` (text), `character_count`
-- `embedding` (vector(384)) — HNSW index with cosine distance
+- `embedding` (vector(384)) — HNSW index with cosine distance; `embedding_space_id` records provenance
 - `UNIQUE(document_id, chunk_index)`
-- Indexed on `document_id`, `created_at DESC`
+- Indexed on `document_id`, `created_at DESC`, `embedding_space_id`
 
 **`chat_threads`** — Conversation threads.
 - `id` (uuid PK), `user_id` (text, nullable)
@@ -302,7 +308,7 @@ All API routes are under `/api/*`. The Express app mounts middleware in this ord
 
 1. `helmet()` — security headers
 2. `cookieParser()` — parse cookies for session tokens
-3. `cors()` — configured with `WEB_ORIGIN` and `credentials: true`
+3. `cors()` — configured with the comma-separated `WEB_ORIGIN` allowlist and `credentials: true`; production fails at startup if the value is missing or invalid
 4. `morgan()` — request logging
 5. `authLimiter` — rate limiter (10 POST/15min) specifically for `/api/auth/sign-in/email` and `/api/auth/sign-up/email`
 6. `authHandler` — proxies `/api/auth/*` to Better Auth
@@ -495,7 +501,7 @@ The following extension points are visible in the codebase:
 
 6. **Periodic reconciliation** — The current reconciliation runs only at startup. The `OCR_OPERATIONAL_RESILIENCE.md` mentions adding periodic (5-minute) reconciliation as a future enhancement if stuck documents become a support issue.
 
-7. **RAG threshold configuration** — The RAG routing decision uses hardcoded thresholds (`topSimilarity >= 0.50 && overlapCount >= 1`). The SYSTEM_AUDIT.md recommends making these configurable or unified with the retrieval similarity threshold.
+7. **RAG threshold configuration** — The RAG routing decision uses a hardcoded `0.50` gate on the shared `relevanceScore`, plus lexical overlap for follow-up turns. Dense, lexical, and hybrid retrieval produce different score distributions, so changing `RETRIEVAL_STRATEGY` can change RAG-vs-fallback behavior without changing the threshold. The SYSTEM_AUDIT.md recommendation to make or unify these thresholds remains open.
 
 8. **Standalone `/api/generate`** — Exists alongside the chat system, sharing the same generation and retrieval services. This is a documented future integration point for question-answering without conversation context.
 

@@ -56,7 +56,7 @@ Alternatively, use the **GitHub Security Advisory** tab on the repository (if en
 
 - Athena enforces rate limiting: 10 POST requests per 15 minutes on auth endpoints, 200 requests per 15 minutes on all other API endpoints.
 - Helmet sets security-related HTTP headers.
-- CORS is restricted to the `WEB_ORIGIN` value.
+- CORS and Better Auth trusted origins are restricted to the comma-separated `WEB_ORIGIN` allowlist; production fails closed if it is missing or invalid.
 - All authenticated endpoints reject unauthenticated requests with HTTP 401.
 
 ### Docker Deployments

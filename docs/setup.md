@@ -43,7 +43,7 @@ Then edit `.env.local` with your own credentials.
 |----------|--------|---------|-------------|
 | `BETTER_AUTH_SECRET` | `server/auth.js:90` | (falls back to `AUTH_SECRET`) | Secret key for signing auth session tokens. Generate via `openssl rand -hex 32`. |
 | `BETTER_AUTH_URL` | `server/auth.js:85` | `http://localhost:8787` | Base URL of the auth server. Must match the deployed origin in production, otherwise cookies/redirects will break. |
-| `WEB_ORIGIN` | `server/auth.js:86`, `server/app.js:115` | `http://localhost:5173` | Allowed CORS origin. Must match the frontend URL. Also used as Better Auth trusted origin. |
+| `WEB_ORIGIN` | `server/security/cors.js:27`, `server/auth.js:87`, `server/app.js:149` | `http://localhost:5173` in development; required in production | Comma-separated allowlist of absolute CORS/Better Auth origins. Production exits at startup if missing or invalid; no path, query, credentials, or fragment is allowed in an entry. |
 
 ### LLM Generation
 
@@ -56,6 +56,20 @@ Then edit `.env.local` with your own credentials.
 | `GENERATION_TOP_K` | `server/generation/config.js:27` | `6` | Number of chunks to retrieve for RAG context. |
 | `GENERATION_SIMILARITY_THRESHOLD` | `server/generation/config.js:28` | `0.5` | Minimum cosine similarity for chunk retrieval. |
 | `GENERATION_PROVIDER` | `server/generation/config.js:23` | `groq` | Provider name. Only `groq` is implemented; used for future multi-provider support. |
+
+### Retrieval
+
+| Variable | Source | Default | Description |
+|----------|--------|---------|-------------|
+| `RETRIEVAL_STRATEGY` | `server/retrieval/config.js:10` | `dense` | Default strategy for chat and `/api/retrieval`: `dense`, `lexical`, or `hybrid`. Chat does not pass a per-call strategy. |
+| `RETRIEVAL_FUSION_K` | `server/retrieval/config.js:23` | `60` | Positive integer k for hybrid reciprocal rank fusion. |
+| `RETRIEVAL_RERANKER` | `server/retrieval/config.js:11` | `off` | `off` or `term-overlap`. |
+| `RETRIEVAL_RERANK_CANDIDATE_MULTIPLIER` | `server/retrieval/config.js:25` | `3` | Positive integer multiplier for rerank candidate pools. |
+
+Invalid `RETRIEVAL_STRATEGY` or `RETRIEVAL_RERANKER` values fail startup; invalid
+numeric values fall back to defaults. Changing these values affects the RAG gate
+score source; review [`architecture.md`](./architecture.md) before enabling
+lexical/hybrid strategies in production.
 
 ### Embeddings
 
@@ -234,7 +248,7 @@ Without the integration URL, database tests skip. CI runs `npm test` against a
 3. Set all required environment variables in the Railway dashboard:
    - `DATABASE_URL`, `GROQ_API_KEY`, `BETTER_AUTH_SECRET` (required)
    - `BETTER_AUTH_URL` — must be set to the Railway app URL (defaults to `localhost:8787` otherwise)
-   - `WEB_ORIGIN` — must match the Vercel frontend URL
+   - `WEB_ORIGIN` — required in production; set to the Vercel frontend origin (comma-separate multiple origins)
    - `HF_API_KEY`, `EMBEDDING_PROVIDER` — keep `EMBEDDING_PROVIDER=huggingface` unless a reviewed cutover says otherwise
    - `GROQ_MODEL`, `GROQ_TEMPERATURE`, etc. — optional overrides
 4. Deploy
@@ -253,7 +267,7 @@ atlas/
 │   └── index.js                  # Wraps Express app with serverless-http
 ├── database/
 │   ├── schema.sql                # Full schema (6 tables, 2 schemas)
-│   └── migrations/               # 9 sequential SQL migration files
+│   └── migrations/               # 14 ordered SQL migration files
 ├── server/
 │   ├── index.js                  # HTTP server entry, startup reconciliation, graceful shutdown
 │   ├── app.js                    # Express app factory — wires all dependencies and routes
