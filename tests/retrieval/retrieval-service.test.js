@@ -89,6 +89,25 @@ test('reranking applies after retrieval and before final truncation', async () =
   assert.equal(searchService.calls.dense[0].options.limit, 2);
 });
 
+test('onStage reports stage durations without changing results', async () => {
+  const searchService = createSearchService({
+    dense: [createMatch('a', 0.9)],
+    lexical: [createMatch('a', 0.9)]
+  });
+  const stages = [];
+  const service = createRetrievalService({
+    searchService,
+    strategy: 'hybrid',
+    onStage: (stage) => stages.push(stage)
+  });
+
+  const result = await service.retrieve('return window', { userId: 'u1' });
+
+  assert.equal(result.retrieval.stages.length, 3);
+  assert.deepEqual(stages.map((stage) => stage.name), ['dense', 'lexical', 'fusion']);
+  assert.ok(stages.every((stage) => Number.isFinite(stage.durationMs)));
+});
+
 test('retrieval rejects unsupported strategies', async () => {
   const service = createRetrievalService({ searchService: createSearchService() });
 

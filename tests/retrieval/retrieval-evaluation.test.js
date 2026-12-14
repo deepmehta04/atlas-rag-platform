@@ -89,3 +89,59 @@ test('summarizeEvaluatedCases aggregates metrics, latency, and no-answer separat
   assert.deepEqual(summary.metrics.failures, []);
   assert.equal(summary.passed, true);
 });
+
+test('evaluateRetrievalCase reports metrics at 5, 10, and 20', () => {
+  const relevant = [
+    { documentId: 'd1', chunkIndex: 0 },
+    { documentId: 'd1', chunkIndex: 1 },
+    { documentId: 'd1', chunkIndex: 2 }
+  ];
+  const results = [
+    ...relevant.map((entry) => ({ ...entry, relevanceScore: 0.8 })),
+    { documentId: 'd2', chunkIndex: 0, relevanceScore: 0.1 }
+  ];
+
+  const evaluation = evaluateRetrievalCase(
+    { id: 'multi-k', relevance: relevant.map((entry) => ({ ...entry, grade: 2 })) },
+    results,
+    { topK: 5 }
+  );
+
+  assert.deepEqual(Object.keys(evaluation.metricsByK), ['5', '10', '20']);
+  assert.equal(evaluation.metricsByK[5].recallAtK, 1);
+  assert.equal(evaluation.metricsByK[5].precisionAtK, 0.6);
+  assert.equal(evaluation.metricsByK[20].precisionAtK, 0.15);
+});
+
+test('summarizeEvaluatedCases applies an explicit abstention threshold', () => {
+  const entries = [
+    {
+      id: 'c1',
+      kind: 'answerable',
+      type: 'recall',
+      top: [{ relevanceScore: 0.4 }],
+      recallAtK: 1,
+      precisionAtK: 0.5,
+      mrr: 1,
+      ndcgAtK: 1,
+      hitAtK: true,
+      passed: true,
+      latencyMs: 10
+    },
+    {
+      id: 'u1',
+      kind: 'unanswerable',
+      type: 'no-answer',
+      top: [{ relevanceScore: 0.7 }],
+      topSimilarity: 0.7,
+      passed: true,
+      latencyMs: 20
+    }
+  ];
+
+  const summary = summarizeEvaluatedCases(entries, { topK: 5, noAnswerThreshold: 0.6 });
+
+  assert.equal(summary.metrics.abstention.falseAcceptanceRate, 1);
+  assert.equal(summary.metrics.abstention.falseRejectionRate, 1);
+  assert.equal(summary.passed, false);
+});

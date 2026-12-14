@@ -3,6 +3,7 @@ import { test } from 'node:test';
 
 import {
   DEFAULT_K,
+  METRIC_K_VALUES,
   relevanceKey,
   toRelevanceMap,
   matchedRelevanceKey,
@@ -16,13 +17,20 @@ import {
   topSimilarity,
   mean,
   round,
-  noAnswerSummary
+  noAnswerSummary,
+  metricsAtK,
+  abstentionSummary,
+  calibrateNoAnswerThreshold
 } from '../../scripts/dev/lib/retrieval-metrics.mjs';
 
 const item = (documentId, chunkIndex, similarity = 0.5) => ({ documentId, chunkIndex, similarity });
 
 test('DEFAULT_K is five', () => {
   assert.equal(DEFAULT_K, 5);
+});
+
+test('METRIC_K_VALUES covers 5, 10, and 20', () => {
+  assert.deepEqual(METRIC_K_VALUES, [5, 10, 20]);
 });
 
 test('relevanceKey treats null/undefined chunkIndex as document-level', () => {
@@ -190,4 +198,57 @@ test('noAnswerSummary measures separability and threshold false positives', () =
   const inseparable = noAnswerSummary({ noAnswerTop1: [0.6], answerableTop1: [0.5] });
   assert.equal(inseparable.separated, false);
   assert.equal(inseparable.margin, -0.1);
+  assert.equal(inseparable.falseNegativeRate, null);
+});
+
+test('metricsAtK computes the same labels at multiple cutoffs', () => {
+  const map = toRelevanceMap({
+    relevance: [
+      { documentId: 'a', chunkIndex: 0 },
+      { documentId: 'a', chunkIndex: 4 }
+    ]
+  });
+  const retrieved = [
+    item('x', 0),
+    item('a', 0),
+    item('x', 1),
+    item('x', 2),
+    item('a', 4)
+  ];
+  const metrics = metricsAtK(retrieved, map, [1, 5, 10]);
+
+  assert.deepEqual(Object.keys(metrics), ['1', '5', '10']);
+  assert.equal(metrics[1].recallAtK, 0);
+  assert.equal(metrics[5].recallAtK, 1);
+  assert.equal(metrics[5].precisionAtK, 0.4);
+  assert.equal(metrics[10].precisionAtK, 0.2);
+  assert.equal(metrics[5].hitAtK, true);
+  assert.ok(metrics[5].ndcgAtK > 0 && metrics[5].ndcgAtK < 1);
+});
+
+test('abstentionSummary separates false acceptance from false rejection', () => {
+  const summary = abstentionSummary({
+    noAnswerTop1: [0.2, 0.7],
+    answerableTop1: [0.4, 0.9],
+    threshold: 0.5
+  });
+
+  assert.equal(summary.trueAbstain, 1);
+  assert.equal(summary.falseAccept, 1);
+  assert.equal(summary.trueAccept, 1);
+  assert.equal(summary.falseAbstain, 1);
+  assert.equal(summary.falseAcceptanceRate, 0.5);
+  assert.equal(summary.falseRejectionRate, 0.5);
+  assert.equal(summary.accuracy, 0.5);
+  assert.equal(summary.balancedAccuracy, 0.5);
+});
+
+test('calibrateNoAnswerThreshold picks a midpoint for separable scores', () => {
+  const threshold = calibrateNoAnswerThreshold({
+    noAnswerTop1: [0.2, 0.4],
+    answerableTop1: [0.6, 0.9]
+  });
+
+  assert.equal(threshold, 0.5);
+  assert.equal(calibrateNoAnswerThreshold({ noAnswerTop1: [0.2], answerableTop1: [] }), null);
 });
