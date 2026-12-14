@@ -67,6 +67,18 @@ function toScoredMatches(matches, source, scoreName) {
   });
 }
 
+function recordStage(stages, onStage, stage, startedAt) {
+  const record = {
+    ...stage,
+    durationMs: Number((performance.now() - startedAt).toFixed(2))
+  };
+  stages.push(record);
+
+  if (typeof onStage === 'function') {
+    onStage(record);
+  }
+}
+
 export function createRetrievalService({
   searchService,
   strategy: defaultStrategy = 'dense',
@@ -75,7 +87,8 @@ export function createRetrievalService({
   defaultSimilarityThreshold = 0.5,
   fusionK = 60,
   reranker: configuredReranker = null,
-  rerankCandidateMultiplier = 3
+  rerankCandidateMultiplier = 3,
+  onStage: defaultOnStage = null
 } = {}) {
   if (!STRATEGIES.has(defaultStrategy)) {
     throw new ValidationError(`Unsupported retrieval strategy "${defaultStrategy}".`);
@@ -90,7 +103,8 @@ export function createRetrievalService({
       userId,
       conversationId,
       documentIds,
-      strategy
+      strategy,
+      onStage = defaultOnStage
     } = {}) {
       const normalizedQuery = typeof query === 'string' ? query.trim() : '';
 
@@ -130,34 +144,38 @@ export function createRetrievalService({
       let candidates;
 
       if (effectiveStrategy === 'lexical') {
+        const stageStartedAt = performance.now();
         const { matches } = await searchService.searchLexical(normalizedQuery, searchOptions);
         candidates = toScoredMatches(matches, 'lexical', 'lexicalScore');
         scoreKind = 'rank';
-        stages.push({
+        recordStage(stages, onStage, {
           name: 'lexical',
           candidateCount: matches.length,
           keptCount: candidates.length
-        });
+        }, stageStartedAt);
       } else {
+        const stageStartedAt = performance.now();
         const { matches } = await searchService.search(normalizedQuery, searchOptions);
         const denseMatches = toScoredMatches(matches, 'dense', 'similarity')
           .filter((match) => match.relevanceScore >= effectiveThreshold);
         scoreKind = 'cosine';
-        stages.push({
+        recordStage(stages, onStage, {
           name: 'dense',
           candidateCount: matches.length,
           keptCount: denseMatches.length
-        });
+        }, stageStartedAt);
 
         if (effectiveStrategy === 'hybrid') {
+          const lexicalStartedAt = performance.now();
           const lexicalResult = await searchService.searchLexical(normalizedQuery, searchOptions);
           const lexicalMatches = toScoredMatches(lexicalResult.matches, 'lexical', 'lexicalScore');
-          stages.push({
+          recordStage(stages, onStage, {
             name: 'lexical',
             candidateCount: lexicalResult.matches.length,
             keptCount: lexicalMatches.length
-          });
+          }, lexicalStartedAt);
 
+          const fusionStartedAt = performance.now();
           const fused = reciprocalRankFusion([denseMatches, lexicalMatches], { k: fusionK });
           const maxFusionScore = 2 / (fusionK + 1);
           candidates = fused.map((match) => ({
@@ -165,25 +183,26 @@ export function createRetrievalService({
             relevanceScore: maxFusionScore > 0 ? Math.min(1, match.rrfScore / maxFusionScore) : 0
           }));
           scoreKind = 'rrf';
-          stages.push({
+          recordStage(stages, onStage, {
             name: 'fusion',
             method: 'reciprocal-rank',
             k: fusionK,
             candidateCount: candidates.length
-          });
+          }, fusionStartedAt);
         } else {
           candidates = denseMatches;
         }
       }
 
       if (reranker) {
+        const stageStartedAt = performance.now();
         candidates = reranker.rerank(normalizedQuery, candidates);
         scoreKind = 'rerank';
-        stages.push({
+        recordStage(stages, onStage, {
           name: 'rerank',
           method: reranker.name ?? 'custom',
           candidateCount: candidates.length
-        });
+        }, stageStartedAt);
       }
 
       const retrievedContext = candidates.slice(0, effectiveTopK);

@@ -1,4 +1,6 @@
 import { ValidationError } from '../errors.js';
+import { buildAnswerabilityTelemetry, evaluateAnswerability } from '../retrieval/answerability.js';
+import { isShadowMode, resolveAnswerabilityMode } from '../retrieval/answerabilityConfig.js';
 import { topRetrievalScore } from '../retrieval/retrievalScore.js';
 import { buildFallbackPrompt } from './promptBuilder.js';
 
@@ -40,8 +42,24 @@ export function createGenerationService({
   maxTopK = 12,
   defaultSimilarityThreshold = 0.5,
   temperature = 0,
-  maxTokens = 512
+  maxTokens = 512,
+  answerabilityMode = 'legacy',
+  answerabilityEvaluator = evaluateAnswerability,
+  onAnswerabilityTelemetry = null
 }) {
+  const resolvedAnswerabilityMode = resolveAnswerabilityMode(answerabilityMode);
+
+  function recordShadowAnswerability({ query, sources, retrieval, topK, legacyMode }) {
+    if (!isShadowMode(resolvedAnswerabilityMode) || typeof onAnswerabilityTelemetry !== 'function') {
+      return;
+    }
+
+    const decision = answerabilityEvaluator({ query, sources, retrieval, topK });
+    onAnswerabilityTelemetry(buildAnswerabilityTelemetry(decision, {
+      surface: 'generation',
+      legacyMode
+    }));
+  }
   async function generateFromPrompt({ prompt, sources = [], temperature: overrideTemperature, maxTokens: overrideMaxTokens } = {}) {
     if (!prompt || !Array.isArray(prompt.messages) || prompt.messages.length === 0) {
       throw new Error('prompt is required.');
@@ -94,6 +112,14 @@ export function createGenerationService({
       const topSimilarity = topRetrievalScore(sources);
       const overlapCount = sources.length > 0 ? computeOverlap(retrieval.query, sources) : 0;
       const shouldUseRag = sources.length > 0 && topSimilarity >= 0.50 && overlapCount >= 1;
+
+      recordShadowAnswerability({
+        query: retrieval.query,
+        sources,
+        retrieval,
+        topK: effectiveTopK,
+        legacyMode: shouldUseRag ? 'rag' : 'fallback'
+      });
 
       console.log('[atlas]', {
         query: retrieval.query,

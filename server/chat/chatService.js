@@ -1,5 +1,7 @@
 import { ValidationError } from '../errors.js';
 import { buildFallbackChatPrompt } from '../generation/promptBuilder.js';
+import { buildAnswerabilityTelemetry, evaluateAnswerability } from '../retrieval/answerability.js';
+import { isShadowMode, resolveAnswerabilityMode } from '../retrieval/answerabilityConfig.js';
 import { topRetrievalScore } from '../retrieval/retrievalScore.js';
 import { parseDocumentIds, selectMessageAttachments } from './messageAttachments.js';
 
@@ -216,8 +218,25 @@ export function createChatService({
   chunkService,
   historyLimit = 6,
   retrievalTopK = 6,
-  similarityThreshold = 0.5
+  similarityThreshold = 0.5,
+  answerabilityMode = 'legacy',
+  answerabilityEvaluator = evaluateAnswerability,
+  onAnswerabilityTelemetry = null
 }) {
+  const resolvedAnswerabilityMode = resolveAnswerabilityMode(answerabilityMode);
+
+  function recordShadowAnswerability({ query, sources, retrieval, topK, legacyMode, surface }) {
+    if (!isShadowMode(resolvedAnswerabilityMode) || typeof onAnswerabilityTelemetry !== 'function') {
+      return;
+    }
+
+    const decision = answerabilityEvaluator({ query, sources, retrieval, topK });
+    onAnswerabilityTelemetry(buildAnswerabilityTelemetry(decision, {
+      surface,
+      legacyMode
+    }));
+  }
+
   return {
     async chat({ conversationId, message, userId, documentIds } = {}) {
       const normalizedMessage = typeof message === 'string' ? message.trim() : '';
@@ -239,7 +258,7 @@ export function createChatService({
       }
 
       const normalizedConversationId = typeof conversationId === 'string' ? conversationId.trim() : '';
-      let conversation = null;
+      let conversation;
       let conversationDocuments = [];
 
       if (normalizedConversationId) {
@@ -261,15 +280,18 @@ export function createChatService({
       const isSummaryQuery = isDocumentSummaryQuery(normalizedMessage);
 
       let sources = [];
+      let retrievalMetadata = null;
       let explicitDocMatch = false;
       let followUpMatch = false;
       let lowOcrQuality = false;
+      let anyProcessing = false;
+      let anyLowQuality = false;
 
       if (docCount > 0) {
         const docs = await conversationDocumentRepository.listByConversation(conversation.id, normalizedUserId);
         conversationDocuments = docs;
-        const anyProcessing = docs.some(d => d.status && !['ready', 'failed'].includes(d.status));
-        const anyLowQuality = docs.some(d => d.status === 'ready' && d.ocrQuality !== null && d.ocrQuality < OCR_QUALITY_THRESHOLD);
+        anyProcessing = docs.some(d => d.status && !['ready', 'failed'].includes(d.status));
+        anyLowQuality = docs.some(d => d.status === 'ready' && d.ocrQuality !== null && d.ocrQuality < OCR_QUALITY_THRESHOLD);
         let matchedDoc = null;
 
         if (isSummaryQuery) {
@@ -354,6 +376,7 @@ export function createChatService({
             fileName: matchedDoc?.fileName,
             chunkCount: sources.length,
           });
+          retrievalMetadata = { retrieval: { strategy: 'document', scoreKind: 'cosine' } };
         } else {
           const retrieval = await retrievalService.retrieve(normalizedMessage, {
             topK: parsePositiveInteger(retrievalTopK, 6),
@@ -363,12 +386,22 @@ export function createChatService({
           });
 
           sources = retrieval.retrievedContext ?? [];
+          retrievalMetadata = retrieval;
         }
       }
 
       const topSimilarity = topRetrievalScore(sources);
       const overlapCount = sources.length > 0 ? computeOverlap(normalizedMessage, sources) : 0;
       const shouldUseRag = explicitDocMatch || (followUpMatch ? overlapCount >= 1 : (sources.length > 0 && topSimilarity >= 0.50));
+
+      recordShadowAnswerability({
+        query: normalizedMessage,
+        sources,
+        retrieval: retrievalMetadata ?? {},
+        topK: parsePositiveInteger(retrievalTopK, 6),
+        legacyMode: shouldUseRag ? 'rag' : 'fallback',
+        surface: 'chat'
+      });
 
       const isSummary = isSummaryQuery && (docCount > 0 || explicitDocMatch);
 
@@ -462,7 +495,7 @@ export function createChatService({
       }
 
       const normalizedConversationId = typeof conversationId === 'string' ? conversationId.trim() : '';
-      let conversation = null;
+      let conversation;
 
       if (normalizedConversationId) {
         conversation = await conversationRepository.getConversationByIdForUser(normalizedConversationId, normalizedUserId);
@@ -483,14 +516,17 @@ export function createChatService({
       const isSummaryQuery = isDocumentSummaryQuery(normalizedMessage);
 
       let sources = [];
+      let retrievalMetadata = null;
       let explicitDocMatch = false;
       let followUpMatch = false;
       let lowOcrQuality = false;
+      let anyProcessing = false;
+      let anyLowQuality = false;
 
       if (docCount > 0) {
         const docs = await conversationDocumentRepository.listByConversation(conversation.id, normalizedUserId);
-        const anyProcessing = docs.some(d => d.status && !['ready', 'failed'].includes(d.status));
-        const anyLowQuality = docs.some(d => d.status === 'ready' && d.ocrQuality !== null && d.ocrQuality < OCR_QUALITY_THRESHOLD);
+        anyProcessing = docs.some(d => d.status && !['ready', 'failed'].includes(d.status));
+        anyLowQuality = docs.some(d => d.status === 'ready' && d.ocrQuality !== null && d.ocrQuality < OCR_QUALITY_THRESHOLD);
         let matchedDoc = null;
 
         if (isSummaryQuery) {
@@ -567,6 +603,7 @@ export function createChatService({
             fileName: matchedDoc?.fileName,
             chunkCount: sources.length,
           });
+          retrievalMetadata = { retrieval: { strategy: 'document', scoreKind: 'cosine' } };
         } else {
           const retrieval = await retrievalService.retrieve(normalizedMessage, {
             topK: parsePositiveInteger(retrievalTopK, 6),
@@ -576,12 +613,22 @@ export function createChatService({
           });
 
           sources = retrieval.retrievedContext ?? [];
+          retrievalMetadata = retrieval;
         }
       }
 
       const topSimilarity = topRetrievalScore(sources);
       const overlapCount = sources.length > 0 ? computeOverlap(normalizedMessage, sources) : 0;
       const shouldUseRag = explicitDocMatch || (followUpMatch ? overlapCount >= 1 : (sources.length > 0 && topSimilarity >= 0.50));
+
+      recordShadowAnswerability({
+        query: normalizedMessage,
+        sources,
+        retrieval: retrievalMetadata ?? {},
+        topK: parsePositiveInteger(retrievalTopK, 6),
+        legacyMode: shouldUseRag ? 'rag' : 'fallback',
+        surface: 'chatStream'
+      });
 
       const isSummary = isSummaryQuery && (docCount > 0 || explicitDocMatch);
 

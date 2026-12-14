@@ -1,0 +1,734 @@
+{
+  "description": "Versioned retrieval-quality corpus for controlled dense, lexical, hybrid, and reranked comparisons. All documents are seeded into disposable databases. Every answerable case resolves exact text markers to concrete chunk labels; every split is topic-disjoint to avoid duplicate leakage.",
+  "status": "active",
+  "dataset": {
+    "id": "atlas-retrieval-quality-v2",
+    "version": "2.0.0",
+    "domain": "technical product documentation",
+    "splitStrategy": "topic-disjoint dev/test with unique queries"
+  },
+  "chunking": { "chunkSize": 650, "overlap": 120 },
+  "documents": [
+    {
+      "id": "d1000000-0000-4000-8000-000000000001",
+      "fileName": "api-authentication.txt",
+      "action": "seed",
+      "text": "Atlas API Authentication. Every API request must send a token in the Authorization header as Bearer <api_key>. Personal keys inherit the creator's permissions and are suitable for local scripts and interactive tooling. Service account keys have explicit scopes and are recommended for production automations. Create and rotate a key from Settings > API keys. Keys are shown only once at creation, so store them in a secret manager immediately. Keys expire after ninety days by default, and rotation should happen before the expiry window closes. A revoked key stops working immediately across every workspace. A missing or malformed key returns a 401 response code. A valid key without the required scope returns a 403 response code. Audit events include the key identifier and the last four characters, never the full key."
+    },
+    {
+      "id": "d1000000-0000-4000-8000-000000000002",
+      "fileName": "rate-limits.txt",
+      "action": "seed",
+      "text": "Atlas API Rate Limits. The default quota is one thousand requests per minute per workspace. Each workspace also receives a burst allowance of two hundred requests to absorb short traffic spikes. Limits use a sliding window rather than fixed calendar minutes. Every response includes X-RateLimit-Remaining and X-RateLimit-Reset. When a client exceeds the quota the API returns 429 and includes a Retry-After header in seconds. Clients should honour Retry-After and add jitter before retrying. The batch ingestion endpoint counts as one request per hundred documents. A single upload is limited to twenty megabytes of extracted text. Sustained over-quota traffic may be temporarily throttled beyond the normal retry window."
+    },
+    {
+      "id": "d1000000-0000-4000-8000-000000000003",
+      "fileName": "webhooks.txt",
+      "action": "seed",
+      "text": "Atlas Webhooks. Webhook endpoints must use HTTPS endpoints only; plain HTTP targets are rejected. Each delivery includes a signature in X-Atlas-Signature computed as an HMAC SHA-256 digest of the raw request body. Consumers should verify the signature and reject events whose timestamp is outside five minutes to prevent replay. Delivery is at least once, so handlers must be idempotent by event id. Failed deliveries receive five retry attempts with exponential backoff. An endpoint is disabled after fifty consecutive failures and can be re-enabled from the dashboard. Event payloads include created_at, event_type, and workspace_id. To replay events, sort by created_at and reprocess from the requested cursor."
+    },
+    {
+      "id": "d1000000-0000-4000-8000-000000000004",
+      "fileName": "ingestion-limits.txt",
+      "action": "seed",
+      "text": "Atlas Ingestion Limits. Supported formats are PDF, DOCX, TXT, and Markdown. A document may contain up to two hundred megabytes per file before extraction, and each workspace may store one hundred thousand chunks in total. A single document is capped at five thousand chunks. OCR is applied automatically to scanned PDFs, but image-only files may still require manual cleanup. Configure chunk size between two hundred and two thousand tokens. Overlap may not exceed twenty five percent of the chunk size. A failed ingestion remains visible for seven days with its failure reason, after which it is removed by cleanup jobs. Reindexing reuses the original document text but writes new chunk rows and embeddings."
+    },
+    {
+      "id": "d1000000-0000-4000-8000-000000000005",
+      "fileName": "search-api.txt",
+      "action": "seed",
+      "text": "Atlas Search API. The API supports dense vector search, lexical search, and hybrid ranking with reciprocal rank fusion. topK accepts one to twenty-five results and is capped server side. A numeric score_threshold filters dense candidates before the final context window is built. The document_id filter restricts results to one or more uploaded documents. The conversation_id filter restricts results to documents attached to a single conversation. Filters are applied before ranking so irrelevant ownership data never influences scores. Search results include chunk_index, document_id, and the active embedding_space_id. Dense mode reports cosine similarity, lexical mode reports a rank score, and hybrid mode reports a normalized fusion score."
+    },
+    {
+      "id": "d1000000-0000-4000-8000-000000000006",
+      "fileName": "embedding-spaces.txt",
+      "action": "seed",
+      "text": "Atlas Embedding Spaces. The local BGE small English model produces 384 dimensions and is used for offline evaluation. The Voyage large context model produces 1024 dimensions and is intended for hosted workloads. Vectors are normalized before storage so cosine similarity is comparable within a space. Each chunk stores its embedding_space_id alongside the vector. Changing embedding models requires a new embedding space and a documented backfill. Chunks with legacy unknown provenance are excluded by the strict policy unless an explicit compatibility override is configured. The HNSW index accelerates dense retrieval for the configured vector dimensions. Reports must name the active embedding space because cosine scores are not comparable across spaces."
+    },
+    {
+      "id": "d1000000-0000-4000-8000-000000000007",
+      "fileName": "deployment-runbook.txt",
+      "action": "seed",
+      "text": "Atlas Deployment Runbook. Production changes require pull request review and a passing validation checklist. The API is deployed on Render and the web client is deployed on Vercel. Database migrations run before the new API process begins serving traffic. The health endpoint /api/health reports database connectivity and the active embedding configuration. Secrets are entered in the hosting dashboard and are never committed to the repository. Preview deployments use a disposable database and must not connect to production data. To roll back, redeploy the previous known good commit and verify /api/health before reopening access. Deployment notes should include the commit SHA and the migration range that was applied."
+    },
+    {
+      "id": "d1000000-0000-4000-8000-000000000008",
+      "fileName": "observability.txt",
+      "action": "seed",
+      "text": "Atlas Observability. API logs are structured JSON and include request_id, workspace_id, route, status, and duration_ms. Search spans are named retrieval.search and retrieval.rerank so latency can be compared by stage. Dashboards track p95 latency and error rate by route. Alerts fire after five minutes when the error rate exceeds the configured budget. Audit log entries are retained for one year and include actor, action, and target identifiers. Logs must not contain document text or raw API keys. The request_id is returned in error responses so support can correlate a report with server logs. Resource dashboards capture CPU and memory for the API process but do not expose customer content."
+    },
+    {
+      "id": "d1000000-0000-4000-8000-000000000009",
+      "fileName": "billing.txt",
+      "action": "seed",
+      "text": "Atlas Billing. The Starter plan includes twenty-five documents and one hundred questions per month. The Team plan costs twenty US dollars per user per month and includes five thousand documents. Enterprise billing is custom and adds single sign-on, audit log export, and a dedicated success manager. Monthly quotas do not roll over. Annual billing saves two months compared with monthly billing. Overage questions are billed at two US dollars per one thousand questions. Invoices are available from Billing > Invoices and include the workspace identifier and billing period. Downgrades take effect at the end of the current billing period. A failed payment leaves the workspace read-only until the invoice is settled."
+    },
+    {
+      "id": "d1000000-0000-4000-8000-000000000010",
+      "fileName": "security.txt",
+      "action": "seed",
+      "text": "Atlas Security. Customer documents are encrypted at rest with AES-256 and in transit with TLS one point three. Atlas does not train models on customer data. Data is stored in the region selected at signup, currently the United States or the European Union. The company is SOC two Type two compliant and publishes a trust report each year. Production access requires hardware security keys and is reviewed quarterly. To report a vulnerability, email security@atlas.example and the team will acknowledge within one business day. Deletion requests are processed within thirty days and remove chunk embeddings with the source document. Backups are encrypted with separate keys and retained for thirty-five days."
+    },
+    {
+      "id": "d1000000-0000-4000-8000-000000000011",
+      "fileName": "troubleshooting.txt",
+      "action": "seed",
+      "text": "Atlas Troubleshooting. For a 401 error, check that the Authorization header uses Bearer and that the key has not expired. For a 429 response, read Retry-After and reduce request concurrency. Empty search results usually mean the document failed ingestion or the chunk embedding_space_id does not match the active space. Stale answers after a model change require a full reindex of the affected documents. A 504 gateway timeout on search often resolves by reducing topK or document filters. If webhook signatures fail, verify the raw body is used for HMAC SHA-256 rather than a reserialized JSON object. If a document is missing from every workspace, confirm it was not removed by the seven-day failed-ingestion cleanup job."
+    },
+    {
+      "id": "d1000000-0000-4000-8000-000000000012",
+      "fileName": "support-sla.txt",
+      "action": "seed",
+      "text": "Atlas Support SLA. General support requests can be sent to support@atlas.example and are answered on business days. Priority one incidents receive a first response within one hour. Priority two incidents receive a first response within one business day. Billing questions should include the workspace identifier and invoice date. Security reports must go to security@atlas.example instead of the general queue. The support team can correlate an incident using the request_id from an error response. Enterprise customers have a dedicated support channel in addition to email. Status updates are published while an incident is open and a written summary follows within two business days."
+    }
+  ],
+  "cases": [
+    {
+      "id": "dev-auth-header",
+      "kind": "answerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "How must an API key be sent with each request?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000001", "marker": "token in the Authorization header as Bearer <api_key>", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-key-scopes",
+      "kind": "answerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "Which key type should production automation use and why?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000001", "marker": "Service account keys have explicit scopes", "grade": 3 },
+        { "documentId": "d1000000-0000-4000-8000-000000000001", "marker": "recommended for production automations", "grade": 2 }
+      ]
+    },
+    {
+      "id": "dev-key-expiry",
+      "kind": "answerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "When do API keys expire by default?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000001", "marker": "Keys expire after ninety days by default", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-auth-errors",
+      "kind": "cross-chunk",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "What status codes distinguish a missing key from a missing scope?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000001", "marker": "returns a 401 response code", "grade": 3 },
+        { "documentId": "d1000000-0000-4000-8000-000000000001", "marker": "returns a 403 response code", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-rate-quota",
+      "kind": "answerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "What is the default request quota per workspace?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000002", "marker": "one thousand requests per minute per workspace", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-rate-burst",
+      "kind": "answerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "How much burst allowance is available for short spikes?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000002", "marker": "burst allowance of two hundred requests", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-rate-retry",
+      "kind": "cross-chunk",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "Which header should a client read after a 429 and what should it do next?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000002", "marker": "includes a Retry-After header in seconds", "grade": 3 },
+        { "documentId": "d1000000-0000-4000-8000-000000000002", "marker": "honour Retry-After and add jitter", "grade": 2 }
+      ]
+    },
+    {
+      "id": "dev-webhook-signature",
+      "kind": "answerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "How are webhook payload signatures computed?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000003", "marker": "signature in X-Atlas-Signature computed as an HMAC SHA-256 digest", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-webhook-replay",
+      "kind": "cross-chunk",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "How can a consumer reject replayed webhook events?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000003", "marker": "reject events whose timestamp is outside five minutes", "grade": 3 },
+        { "documentId": "d1000000-0000-4000-8000-000000000003", "marker": "handlers must be idempotent by event id", "grade": 2 }
+      ]
+    },
+    {
+      "id": "dev-webhook-retries",
+      "kind": "answerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "How many times are failed webhook deliveries retried?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000003", "marker": "five retry attempts with exponential backoff", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-ingest-formats",
+      "kind": "answerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "Which document formats can Atlas ingest?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000004", "marker": "Supported formats are PDF, DOCX, TXT, and Markdown", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-ingest-chunk-size",
+      "kind": "answerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "What chunk size range is allowed during ingestion?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000004", "marker": "chunk size between two hundred and two thousand tokens", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-ingest-overlap",
+      "kind": "answerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "What is the maximum chunk overlap percentage?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000004", "marker": "Overlap may not exceed twenty five percent", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-search-modes",
+      "kind": "answerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "Which ranking modes does the Search API expose?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000005", "marker": "dense vector search, lexical search, and hybrid ranking with reciprocal rank fusion", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-search-filters",
+      "kind": "cross-chunk",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "How can search be narrowed to one document or one conversation?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000005", "marker": "document_id filter restricts results", "grade": 3 },
+        { "documentId": "d1000000-0000-4000-8000-000000000005", "marker": "conversation_id filter restricts results", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-search-score-kind",
+      "kind": "answerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "What score does hybrid search report?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000005", "marker": "hybrid mode reports a normalized fusion score", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-embedding-dims",
+      "kind": "ambiguous",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "What vector dimensions do the local and hosted embedding models produce?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000006", "marker": "BGE small English model produces 384 dimensions", "grade": 3 },
+        { "documentId": "d1000000-0000-4000-8000-000000000006", "marker": "Voyage large context model produces 1024 dimensions", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-embedding-space-change",
+      "kind": "answerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "What is required when changing embedding models?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000006", "marker": "requires a new embedding space and a documented backfill", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-embedding-provenance",
+      "kind": "answerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "How are chunks with unknown embedding provenance handled by strict policy?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000006", "marker": "legacy unknown provenance are excluded by the strict policy", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-deploy-platforms",
+      "kind": "answerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "Where are the API and web client deployed?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000007", "marker": "API is deployed on Render", "grade": 3 },
+        { "documentId": "d1000000-0000-4000-8000-000000000007", "marker": "web client is deployed on Vercel", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-deploy-migrations",
+      "kind": "answerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "When do database migrations run during deployment?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000007", "marker": "Database migrations run before the new API process", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-deploy-preview",
+      "kind": "answerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "Which database may preview deployments use?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000007", "marker": "Preview deployments use a disposable database", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-observability-ids",
+      "kind": "ambiguous",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "Which identifiers should appear in structured API logs?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000008", "marker": "include request_id, workspace_id, route, status, and duration_ms", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-search-spans",
+      "kind": "answerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "What are the names of the retrieval latency spans?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000008", "marker": "spans are named retrieval.search and retrieval.rerank", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-billing-overage",
+      "kind": "answerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "How much are overage questions billed?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000009", "marker": "Overage questions are billed at two US dollars per one thousand questions", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-billing-failed-payment",
+      "kind": "answerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "What happens to a workspace after a failed payment?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000009", "marker": "workspace read-only until the invoice is settled", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-security-encryption",
+      "kind": "cross-chunk",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "How is customer document data encrypted in storage and transit?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000010", "marker": "encrypted at rest with AES-256", "grade": 3 },
+        { "documentId": "d1000000-0000-4000-8000-000000000010", "marker": "in transit with TLS one point three", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-security-regions",
+      "kind": "answerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "In which regions can customer data be stored?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000010", "marker": "currently the United States or the European Union", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-security-deletion",
+      "kind": "answerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "How quickly are deletion requests processed?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000010", "marker": "Deletion requests are processed within thirty days", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-troubleshoot-401",
+      "kind": "cross-document",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "For a 401 error, what should I check and which authentication rule explains it?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000011", "marker": "check that the Authorization header uses Bearer", "grade": 3 },
+        { "documentId": "d1000000-0000-4000-8000-000000000001", "marker": "malformed key returns a 401 response code", "grade": 2 }
+      ]
+    },
+    {
+      "id": "dev-troubleshoot-empty",
+      "kind": "answerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "Why might a search return no results even after ingestion succeeds?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000011", "marker": "chunk embedding_space_id does not match the active space", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-support-p1",
+      "kind": "answerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "What is the first-response target for a priority one incident?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000012", "marker": "Priority one incidents receive a first response within one hour", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-support-security-route",
+      "kind": "cross-document",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "Where should vulnerability reports go instead of the general support queue?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000012", "marker": "Security reports must go to security@atlas.example", "grade": 3 },
+        { "documentId": "d1000000-0000-4000-8000-000000000010", "marker": "email security@atlas.example and the team will acknowledge within one business day", "grade": 2 }
+      ]
+    },
+    {
+      "id": "dev-unanswerable-ceo-name",
+      "kind": "unanswerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "What is the full name of the Atlas chief executive officer?",
+      "expectNoAnswer": true
+    },
+    {
+      "id": "dev-unanswerable-employee-count",
+      "kind": "unanswerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "How many employees work at Atlas worldwide?",
+      "expectNoAnswer": true
+    },
+    {
+      "id": "dev-unanswerable-phone",
+      "kind": "unanswerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "What is the Atlas support phone number?",
+      "expectNoAnswer": true
+    },
+    {
+      "id": "dev-unanswerable-founding-year",
+      "kind": "unanswerable",
+      "split": "dev",
+      "datasetVersion": "2.0.0",
+      "query": "In what year was Atlas founded?",
+      "expectNoAnswer": true
+    },
+    {
+      "id": "test-auth-rotation",
+      "kind": "answerable",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "Where are API keys created and rotated?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000001", "marker": "Create and rotate a key from Settings > API keys", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-auth-audit",
+      "kind": "answerable",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "Which key details appear in audit events?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000001", "marker": "include the key identifier and the last four characters", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-rate-window",
+      "kind": "answerable",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "Does rate limiting use fixed minutes or a sliding window?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000002", "marker": "Limits use a sliding window rather than fixed calendar minutes", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-rate-batch",
+      "kind": "answerable",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "How is the batch ingestion endpoint counted against quotas?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000002", "marker": "batch ingestion endpoint counts as one request per hundred documents", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-webhook-https",
+      "kind": "answerable",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "Are plain HTTP webhook targets accepted?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000003", "marker": "HTTPS endpoints only; plain HTTP targets are rejected", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-webhook-disable",
+      "kind": "answerable",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "When does Atlas disable a webhook endpoint?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000003", "marker": "disabled after fifty consecutive failures", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-ingest-ocr",
+      "kind": "answerable",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "How does Atlas handle scanned PDFs?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000004", "marker": "OCR is applied automatically to scanned PDFs", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-ingest-failures",
+      "kind": "answerable",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "How long does a failed ingestion remain visible?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000004", "marker": "failed ingestion remains visible for seven days", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-search-topk",
+      "kind": "answerable",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "What is the allowed range for topK?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000005", "marker": "topK accepts one to twenty-five results", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-search-order",
+      "kind": "answerable",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "When are ownership filters applied relative to ranking?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000005", "marker": "Filters are applied before ranking", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-embedding-normalization",
+      "kind": "answerable",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "Why are vectors normalized before storage?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000006", "marker": "Vectors are normalized before storage so cosine similarity is comparable within a space", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-embedding-reporting",
+      "kind": "answerable",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "What must retrieval reports name to keep scores interpretable?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000006", "marker": "Reports must name the active embedding space", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-deploy-health",
+      "kind": "cross-chunk",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "How can a deployment verify database connectivity and embedding configuration?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000007", "marker": "health endpoint /api/health reports database connectivity", "grade": 3 },
+        { "documentId": "d1000000-0000-4000-8000-000000000007", "marker": "active embedding configuration", "grade": 2 }
+      ]
+    },
+    {
+      "id": "test-deploy-rollback",
+      "kind": "answerable",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "What is the rollback procedure?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000007", "marker": "redeploy the previous known good commit", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-observability-redaction",
+      "kind": "answerable",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "What content must never appear in logs?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000008", "marker": "Logs must not contain document text or raw API keys", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-observability-alerts",
+      "kind": "answerable",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "How long must an elevated error rate persist before an alert fires?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000008", "marker": "Alerts fire after five minutes", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-billing-invoices",
+      "kind": "answerable",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "Where can invoices be downloaded?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000009", "marker": "Invoices are available from Billing > Invoices", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-billing-downgrade",
+      "kind": "answerable",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "When do plan downgrades take effect?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000009", "marker": "Downgrades take effect at the end of the current billing period", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-security-access",
+      "kind": "answerable",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "What is required for production system access?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000010", "marker": "Production access requires hardware security keys", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-security-backups",
+      "kind": "answerable",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "How are backups protected and how long are they retained?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000010", "marker": "Backups are encrypted with separate keys and retained for thirty-five days", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-troubleshoot-webhook-signature",
+      "kind": "cross-document",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "Why do webhook signatures fail and what payload should be verified?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000011", "marker": "verify the raw body is used for HMAC SHA-256", "grade": 3 },
+        { "documentId": "d1000000-0000-4000-8000-000000000003", "marker": "HMAC SHA-256 digest of the raw request body", "grade": 2 }
+      ]
+    },
+    {
+      "id": "test-troubleshoot-timeout",
+      "kind": "answerable",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "What can reduce a 504 search timeout?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000011", "marker": "reducing topK or document filters", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-support-sla-summary",
+      "kind": "cross-document",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "Which email addresses are used for general support and vulnerability reports?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000012", "marker": "support@atlas.example and are answered on business days", "grade": 3 },
+        { "documentId": "d1000000-0000-4000-8000-000000000010", "marker": "email security@atlas.example and the team will acknowledge within one business day", "grade": 2 }
+      ]
+    },
+    {
+      "id": "test-support-request-id",
+      "kind": "answerable",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "What identifier helps support correlate an incident with logs?",
+      "relevance": [
+        { "documentId": "d1000000-0000-4000-8000-000000000012", "marker": "request_id from an error response", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-unanswerable-stock-price",
+      "kind": "unanswerable",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "What is Atlas's current stock price?",
+      "expectNoAnswer": true
+    },
+    {
+      "id": "test-unanswerable-office-address",
+      "kind": "unanswerable",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "What is the street address of the Atlas headquarters?",
+      "expectNoAnswer": true
+    },
+    {
+      "id": "test-unanswerable-color",
+      "kind": "unanswerable",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "What is the company's official colour?",
+      "expectNoAnswer": true
+    },
+    {
+      "id": "test-unanswerable-roadmap",
+      "kind": "unanswerable",
+      "split": "test",
+      "datasetVersion": "2.0.0",
+      "query": "Which features are planned for the next two quarters?",
+      "expectNoAnswer": true
+    }
+  ]
+}

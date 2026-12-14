@@ -1,0 +1,171 @@
+{
+  "manifestVersion": "1.0",
+  "dataset": {
+    "id": "atlas-retrieval-quality-v3",
+    "version": "3.0.0",
+    "schemaVersion": "3.0"
+  },
+  "provenance": {
+    "synthetic": true,
+    "author": "Atlas retrieval evaluation",
+    "method": "manually authored synthetic documents with deterministic offline marker resolution",
+    "sourcePlan": "scripts/dev/fixtures/retrieval-eval-plan.v3.json",
+    "productionAccess": false,
+    "createdAt": "2026-12-03"
+  },
+  "files": {
+    "plan": {
+      "path": "scripts/dev/fixtures/retrieval-eval-plan.v3.json",
+      "sha256": "173128c023ad6a9c462578d95bfe71282032f31915c9363b8f7f6911d406cce8",
+      "bytes": 113614
+    },
+    "cases": {
+      "path": "scripts/dev/fixtures/retrieval-eval-cases.resolved.v3.json",
+      "sha256": "c636ca2ba73921b7b50616a3ada8c4f737928dc1f762bf811e4ce7cc9799a784",
+      "bytes": 56284
+    }
+  },
+  "chunking": {
+    "chunkSize": 500,
+    "overlap": 100
+  },
+  "splitAssignments": {
+    "dev": {
+      "topics": [
+        "topic-auth-keys",
+        "topic-deployment",
+        "topic-embedding-spaces",
+        "topic-ingestion",
+        "topic-rate-limits",
+        "topic-search-api",
+        "topic-support-sla",
+        "topic-webhooks"
+      ],
+      "sources": [
+        "src-auth-keys",
+        "src-deployment",
+        "src-embedding-spaces",
+        "src-ingestion-quotas",
+        "src-rate-limits",
+        "src-search-api",
+        "src-support-sla",
+        "src-webhook-delivery"
+      ],
+      "documents": [
+        "d3000000-0000-4000-8000-000000000001",
+        "d3000000-0000-4000-8000-000000000002",
+        "d3000000-0000-4000-8000-000000000003",
+        "d3000000-0000-4000-8000-000000000004",
+        "d3000000-0000-4000-8000-000000000005",
+        "d3000000-0000-4000-8000-000000000006",
+        "d3000000-0000-4000-8000-000000000007",
+        "d3000000-0000-4000-8000-000000000008",
+        "d3000000-0000-4000-8000-000000000009",
+        "d3000000-0000-4000-8000-000000000010",
+        "d3000000-0000-4000-8000-000000000011",
+        "d3000000-0000-4000-8000-000000000012",
+        "d3000000-0000-4000-8000-000000000013",
+        "d3000000-0000-4000-8000-000000000014",
+        "d3000000-0000-4000-8000-000000000015",
+        "d3000000-0000-4000-8000-000000000016"
+      ]
+    },
+    "test": {
+      "topics": [
+        "topic-billing",
+        "topic-data-retention",
+        "topic-export-jobs",
+        "topic-observability",
+        "topic-sso",
+        "topic-tenant-isolation"
+      ],
+      "sources": [
+        "src-billing",
+        "src-data-retention",
+        "src-export-jobs",
+        "src-observability",
+        "src-sso",
+        "src-tenant-isolation"
+      ],
+      "documents": [
+        "d3000000-0000-4000-8000-000000000017",
+        "d3000000-0000-4000-8000-000000000018",
+        "d3000000-0000-4000-8000-000000000019",
+        "d3000000-0000-4000-8000-000000000020",
+        "d3000000-0000-4000-8000-000000000021",
+        "d3000000-0000-4000-8000-000000000022",
+        "d3000000-0000-4000-8000-000000000023",
+        "d3000000-0000-4000-8000-000000000024",
+        "d3000000-0000-4000-8000-000000000025",
+        "d3000000-0000-4000-8000-000000000026",
+        "d3000000-0000-4000-8000-000000000027",
+        "d3000000-0000-4000-8000-000000000028"
+      ]
+    }
+  },
+  "counts": {
+    "documents": {
+      "total": 28,
+      "dev": 16,
+      "test": 12
+    },
+    "cases": {
+      "total": 150,
+      "dev": 84,
+      "test": 66,
+      "answerable": 123,
+      "unanswerable": 27
+    },
+    "byKind": {
+      "answerable": 46,
+      "exact-identifier": 15,
+      "cross-chunk": 14,
+      "cross-document": 14,
+      "ambiguous": 14,
+      "similar-terminology": 12,
+      "unanswerable": 14,
+      "conflicting-evidence": 8,
+      "insufficient-evidence": 13
+    },
+    "bySplitAndKind": {
+      "dev": {
+        "answerable": 28,
+        "exact-identifier": 8,
+        "cross-chunk": 8,
+        "cross-document": 8,
+        "ambiguous": 8,
+        "similar-terminology": 6,
+        "unanswerable": 8,
+        "conflicting-evidence": 3,
+        "insufficient-evidence": 7
+      },
+      "test": {
+        "answerable": 18,
+        "exact-identifier": 7,
+        "cross-chunk": 6,
+        "cross-document": 6,
+        "conflicting-evidence": 5,
+        "ambiguous": 6,
+        "similar-terminology": 6,
+        "unanswerable": 6,
+        "insufficient-evidence": 6
+      }
+    }
+  },
+  "calibration": {
+    "split": "dev",
+    "allowedSplits": [
+      "dev"
+    ],
+    "testCasesUsed": false,
+    "note": "Only dev cases may be used for threshold calibration; all test cases are held out for evaluation."
+  },
+  "safety": {
+    "syntheticOnly": true,
+    "containsProductionData": false,
+    "containsSecrets": false,
+    "networkAccess": false,
+    "benchmarkExecuted": true,
+    "productionThresholdChanged": false
+  }
+}

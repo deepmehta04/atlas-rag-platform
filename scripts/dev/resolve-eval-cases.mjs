@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
-import { resolveCases } from './lib/resolve-cases.mjs';
+import { resolveCases, validateEvalPlan } from './lib/resolve-cases.mjs';
 import { estimateEvaluationUsage } from './lib/token-estimate.mjs';
 
 /**
@@ -40,6 +40,7 @@ async function main() {
     throw new Error('Plan fixture must contain "documents" and "cases" arrays.');
   }
 
+  const validation = validateEvalPlan(plan, { requireSplits: Boolean(plan.dataset) });
   const resolved = resolveCases(plan);
   const usage = estimateEvaluationUsage({ cases: resolved, documents: [] });
   const answerable = resolved.filter((entry) => !entry.expectNoAnswer).length;
@@ -53,6 +54,7 @@ async function main() {
     console.log(JSON.stringify(resolved, null, 2));
   } else {
     console.log(`resolve-eval-cases: ${resolved.length} cases (${answerable} answerable, ${unanswerable} unanswerable)`);
+    console.log(`validation: dev ${validation.splits.dev}, test ${validation.splits.test}`);
     console.log(`estimated query tokens: ${usage.queryTokens} (~${usage.requestsIfOneQueryPerRequest} requests, one per query)`);
     if (args.out) {
       console.log(`wrote ${args.out}`);

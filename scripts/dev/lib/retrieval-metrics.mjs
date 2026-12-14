@@ -18,6 +18,7 @@
  */
 
 export const DEFAULT_K = 5;
+export const METRIC_K_VALUES = [5, 10, 20];
 
 export function relevanceKey(documentId, chunkIndex) {
   return chunkIndex === undefined || chunkIndex === null
@@ -154,6 +155,20 @@ export function ndcgAtK(retrieved = [], relevanceMap, k = DEFAULT_K) {
   return dcgAtK(retrieved, relevanceMap, k) / idcg;
 }
 
+export function metricsAtK(retrieved = [], relevanceMap, kValues = METRIC_K_VALUES) {
+  const unique = [...new Set(kValues)]
+    .map((value) => Number(value))
+    .filter((value) => Number.isInteger(value) && value > 0)
+    .sort((a, b) => a - b);
+
+  return Object.fromEntries(unique.map((k) => [k, {
+    recallAtK: round(recallAtK(retrieved, relevanceMap, k)),
+    precisionAtK: round(precisionAtK(retrieved, relevanceMap, k)),
+    hitAtK: hitAtK(retrieved, relevanceMap, k),
+    ndcgAtK: round(ndcgAtK(retrieved, relevanceMap, k))
+  }]));
+}
+
 export function topSimilarity(retrieved = []) {
   if (retrieved.length === 0) {
     return 0;
@@ -200,6 +215,10 @@ export function noAnswerSummary({ noAnswerTop1 = [], answerableTop1 = [], thresh
     ? noAnswerTop1.filter((value) => value >= threshold).length / noAnswerTop1.length
     : null;
 
+  const falseNegativeRate = threshold !== null && answerableTop1.length > 0
+    ? answerableTop1.filter((value) => value < threshold).length / answerableTop1.length
+    : null;
+
   return {
     count: noAnswerTop1.length,
     maxNoAnswer: round(maxNoAnswer),
@@ -208,6 +227,105 @@ export function noAnswerSummary({ noAnswerTop1 = [], answerableTop1 = [], thresh
     margin: round(margin),
     separated,
     threshold,
-    falsePositiveRate: round(falsePositiveRate)
+    falsePositiveRate: round(falsePositiveRate),
+    falseNegativeRate: round(falseNegativeRate)
   };
+}
+
+export function abstentionSummary({ noAnswerTop1 = [], answerableTop1 = [], threshold = null } = {}) {
+  if (!Number.isFinite(threshold)) {
+    return {
+      threshold: null,
+      noAnswerCount: 0,
+      answerableCount: 0,
+      trueAbstain: 0,
+      falseAccept: 0,
+      trueAccept: 0,
+      falseAbstain: 0,
+      falseAcceptanceRate: null,
+      falseRejectionRate: null,
+      accuracy: null,
+      balancedAccuracy: null
+    };
+  }
+
+  const negatives = noAnswerTop1.filter(Number.isFinite);
+  const positives = answerableTop1.filter(Number.isFinite);
+  const trueAbstain = negatives.filter((value) => value < threshold).length;
+  const falseAccept = negatives.length - trueAbstain;
+  const trueAccept = positives.filter((value) => value >= threshold).length;
+  const falseAbstain = positives.length - trueAccept;
+  const total = negatives.length + positives.length;
+  const trueAbstainRate = negatives.length > 0 ? trueAbstain / negatives.length : null;
+  const trueAcceptRate = positives.length > 0 ? trueAccept / positives.length : null;
+  const falseAcceptanceRate = negatives.length > 0 ? falseAccept / negatives.length : null;
+  const falseRejectionRate = positives.length > 0 ? falseAbstain / positives.length : null;
+  const balancedParts = [trueAbstainRate, trueAcceptRate].filter((value) => value !== null);
+
+  return {
+    threshold: round(threshold),
+    noAnswerCount: negatives.length,
+    answerableCount: positives.length,
+    trueAbstain,
+    falseAccept,
+    trueAccept,
+    falseAbstain,
+    falseAcceptanceRate: round(falseAcceptanceRate),
+    falseRejectionRate: round(falseRejectionRate),
+    accuracy: total > 0 ? round((trueAbstain + trueAccept) / total) : null,
+    balancedAccuracy: balancedParts.length > 0 ? round(mean(balancedParts)) : null
+  };
+}
+
+export function calibrateNoAnswerThreshold({ noAnswerTop1 = [], answerableTop1 = [] } = {}) {
+  const negatives = noAnswerTop1.filter(Number.isFinite);
+  const positives = answerableTop1.filter(Number.isFinite);
+
+  if (negatives.length === 0 || positives.length === 0) {
+    return null;
+  }
+
+  const values = [...negatives, ...positives].sort((a, b) => a - b);
+  const candidates = [values[0] - Number.EPSILON, values[values.length - 1] + Number.EPSILON];
+
+  for (let index = 0; index < values.length - 1; index += 1) {
+    if (values[index] !== values[index + 1]) {
+      candidates.push((values[index] + values[index + 1]) / 2);
+    }
+  }
+
+  let best = null;
+  for (const threshold of candidates) {
+    const summary = abstentionSummary({ noAnswerTop1: negatives, answerableTop1: positives, threshold });
+    const candidate = {
+      threshold,
+      balancedAccuracy: summary.balancedAccuracy ?? -1,
+      accuracy: summary.accuracy ?? -1,
+      falseAcceptanceRate: summary.falseAcceptanceRate ?? 1,
+      falseRejectionRate: summary.falseRejectionRate ?? 1
+    };
+
+    if (best === null || compareThresholds(candidate, best) > 0) {
+      best = candidate;
+    }
+  }
+
+  return round(best.threshold);
+}
+
+function compareThresholds(left, right) {
+  const keys = ['balancedAccuracy', 'accuracy'];
+  for (const key of keys) {
+    if (left[key] !== right[key]) {
+      return left[key] - right[key];
+    }
+  }
+
+  const leftErrors = (left.falseAcceptanceRate ?? 1) + (left.falseRejectionRate ?? 1);
+  const rightErrors = (right.falseAcceptanceRate ?? 1) + (right.falseRejectionRate ?? 1);
+  if (leftErrors !== rightErrors) {
+    return rightErrors - leftErrors;
+  }
+
+  return right.threshold - left.threshold;
 }

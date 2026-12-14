@@ -1,0 +1,2184 @@
+{
+  "description": "Version 3 synthetic retrieval-quality corpus for topic-disjoint development and held-out evaluation. Every document belongs to exactly one topic, one source, and one split. Every answerable case resolves exact text markers to concrete chunk labels; every unanswerable case records absent markers that must not occur anywhere in the corpus.",
+  "status": "active",
+  "schemaVersion": "3.0",
+  "dataset": {
+    "id": "atlas-retrieval-quality-v3",
+    "version": "3.0.0",
+    "domain": "technical operations documentation",
+    "splitStrategy": "topic/document/source-disjoint dev/test with unique queries",
+    "provenance": {
+      "synthetic": true,
+      "author": "Atlas retrieval evaluation",
+      "method": "manually authored synthetic runbooks, policies, incident notes, API notes, migration guides, and audit memos"
+    }
+  },
+  "calibration": {
+    "split": "dev",
+    "allowedSplits": ["dev"],
+    "testCasesUsed": false,
+    "note": "Threshold calibration may use only dev cases; held-out test cases are evaluation-only."
+  },
+  "chunking": { "chunkSize": 500, "overlap": 100 },
+  "topics": [
+    { "id": "topic-auth-keys", "name": "API key policy and rotation", "split": "dev", "sourceId": "src-auth-keys", "documentIds": ["d3000000-0000-4000-8000-000000000001", "d3000000-0000-4000-8000-000000000002"] },
+    { "id": "topic-rate-limits", "name": "API rate limits and incident", "split": "dev", "sourceId": "src-rate-limits", "documentIds": ["d3000000-0000-4000-8000-000000000003", "d3000000-0000-4000-8000-000000000004"] },
+    { "id": "topic-webhooks", "name": "Webhook delivery and signing", "split": "dev", "sourceId": "src-webhook-delivery", "documentIds": ["d3000000-0000-4000-8000-000000000005", "d3000000-0000-4000-8000-000000000006"] },
+    { "id": "topic-ingestion", "name": "Ingestion quotas and chunking", "split": "dev", "sourceId": "src-ingestion-quotas", "documentIds": ["d3000000-0000-4000-8000-000000000007", "d3000000-0000-4000-8000-000000000008"] },
+    { "id": "topic-search-api", "name": "Search API and operations", "split": "dev", "sourceId": "src-search-api", "documentIds": ["d3000000-0000-4000-8000-000000000009", "d3000000-0000-4000-8000-000000000010"] },
+    { "id": "topic-embedding-spaces", "name": "Embedding spaces and provenance", "split": "dev", "sourceId": "src-embedding-spaces", "documentIds": ["d3000000-0000-4000-8000-000000000011", "d3000000-0000-4000-8000-000000000012"] },
+    { "id": "topic-deployment", "name": "Deployment and migration incidents", "split": "dev", "sourceId": "src-deployment", "documentIds": ["d3000000-0000-4000-8000-000000000013", "d3000000-0000-4000-8000-000000000014"] },
+    { "id": "topic-support-sla", "name": "Support response policy and audit", "split": "dev", "sourceId": "src-support-sla", "documentIds": ["d3000000-0000-4000-8000-000000000015", "d3000000-0000-4000-8000-000000000016"] },
+    { "id": "topic-billing", "name": "Billing policy and reconciliation", "split": "test", "sourceId": "src-billing", "documentIds": ["d3000000-0000-4000-8000-000000000017", "d3000000-0000-4000-8000-000000000018"] },
+    { "id": "topic-data-retention", "name": "Data retention policy and audit", "split": "test", "sourceId": "src-data-retention", "documentIds": ["d3000000-0000-4000-8000-000000000019", "d3000000-0000-4000-8000-000000000020"] },
+    { "id": "topic-observability", "name": "Observability runbook and telemetry", "split": "test", "sourceId": "src-observability", "documentIds": ["d3000000-0000-4000-8000-000000000021", "d3000000-0000-4000-8000-000000000022"] },
+    { "id": "topic-export-jobs", "name": "Export job migration and runbook", "split": "test", "sourceId": "src-export-jobs", "documentIds": ["d3000000-0000-4000-8000-000000000023", "d3000000-0000-4000-8000-000000000024"] },
+    { "id": "topic-tenant-isolation", "name": "Tenant isolation policy and incident", "split": "test", "sourceId": "src-tenant-isolation", "documentIds": ["d3000000-0000-4000-8000-000000000025", "d3000000-0000-4000-8000-000000000026"] },
+    { "id": "topic-sso", "name": "Single sign-on API and audit", "split": "test", "sourceId": "src-sso", "documentIds": ["d3000000-0000-4000-8000-000000000027", "d3000000-0000-4000-8000-000000000028"] }
+  ],
+  "documents": [
+    {
+      "id": "d3000000-0000-4000-8000-000000000001",
+      "fileName": "dev-api-key-policy.txt",
+      "action": "seed",
+      "topicId": "topic-auth-keys",
+      "split": "dev",
+      "sourceId": "src-auth-keys",
+      "sourceType": "policy",
+      "text": "Atlas API Key Management Policy. This policy governs personal API keys and service account keys. Every API request must send a token in the Authorization header as Bearer <api_key>. Personal keys inherit the creator's permissions and are suitable for local scripts. Service account keys have explicit scopes and are recommended for production automations. Keys are created in Settings > API keys and are shown only once. Store new keys in an approved secret manager immediately. Personal keys expire after ninety days by default. Service account keys expire after three hundred sixty-five days. A revoked key stops working immediately across every workspace. A missing or malformed key returns a 401 response code. A valid key without the required scope returns a 403 response code. Audit events include the key identifier and the last four characters, never the full key. The key prefix atlas_live_ identifies production keys, while atlas_test_ identifies sandbox keys."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000002",
+      "fileName": "dev-key-rotation-runbook.txt",
+      "action": "seed",
+      "topicId": "topic-auth-keys",
+      "split": "dev",
+      "sourceId": "src-auth-keys",
+      "sourceType": "runbook",
+      "text": "Atlas Key Rotation Runbook. Rotate production keys before the expiry window closes. Open Settings > API keys, choose the key, and select Rotate. The runbook uses a two-key overlap window of seven days so services can switch without downtime. Create the replacement key first, deploy it to every service, and confirm successful authentication before revoking the old key. Revocation is immediate and cannot be undone. For service account keys, record the rotation in the change log with the key identifier and the ticket number. If a key is suspected compromised, revoke it first and rotate afterward; do not wait for the normal overlap window. Emergency rotation removes the seven-day overlap and requires a second reviewer. After rotation, verify that /api/health reports the expected authentication configuration. If a client still receives 401 after rotation, confirm it is not reading a cached secret."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000003",
+      "fileName": "dev-api-rate-limits-notes.txt",
+      "action": "seed",
+      "topicId": "topic-rate-limits",
+      "split": "dev",
+      "sourceId": "src-rate-limits",
+      "sourceType": "api-notes",
+      "text": "Atlas Public API Rate Limits. The default quota is one thousand requests per minute per workspace. Each workspace receives a burst allowance of two hundred requests to absorb short traffic spikes. Limits use a sliding window rather than fixed calendar minutes. Every response includes X-RateLimit-Remaining and X-RateLimit-Reset. The reset value is a UTC epoch timestamp in seconds. When a client exceeds the quota the API returns 429 and includes a Retry-After header in seconds. Clients should honour Retry-After and add jitter before retrying. The batch ingestion endpoint counts as one request per hundred documents. A single upload is limited to twenty megabytes of extracted text. Sustained over-quota traffic may be temporarily throttled beyond the normal retry window. The burst allowance is not additive across minutes."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000004",
+      "fileName": "dev-rate-limit-incident.txt",
+      "action": "seed",
+      "topicId": "topic-rate-limits",
+      "split": "dev",
+      "sourceId": "src-rate-limits",
+      "sourceType": "incident-notes",
+      "text": "Incident 2026-02-11: Rate Limit Spike. During the incident the platform reduced the temporary workspace quota to five hundred requests per minute for ninety minutes. The reduced quota applied only to the affected region and was restored after the traffic source was blocked. Support observed that clients honouring Retry-After recovered faster than clients using fixed backoff. The incident note records X-RateLimit-Reset timestamps in UTC. The incident did not change the default one thousand requests per minute contract for healthy regions. A separate cache stampede caused elevated 429 responses even when measured quota usage looked normal. The remediation added jitter guidance to the public API notes. Post-incident review recommended an eight hundred requests per minute default, but the change was not applied."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000005",
+      "fileName": "dev-webhook-delivery-api.txt",
+      "action": "seed",
+      "topicId": "topic-webhooks",
+      "split": "dev",
+      "sourceId": "src-webhook-delivery",
+      "sourceType": "api-notes",
+      "text": "Atlas Webhook Delivery API. Webhook endpoints must use HTTPS; plain HTTP targets are rejected. Each delivery includes a signature in X-Atlas-Signature computed as an HMAC SHA-256 digest of the raw request body. Delivery is at least once, so handlers must be idempotent by event id. Failed deliveries receive five retry attempts with exponential backoff. An endpoint is disabled after fifty consecutive failures and can be re-enabled from the dashboard. Event payloads include created_at, event_type, and workspace_id. The API returns 202 when an event is queued and 400 when the endpoint URL is invalid. To replay events, sort by created_at and reprocess from the requested cursor. The delivery timeout is ten seconds per attempt. A delivery is marked exhausted after the final retry fails, and the failure is visible in delivery history."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000006",
+      "fileName": "dev-webhook-signing-policy.txt",
+      "action": "seed",
+      "topicId": "topic-webhooks",
+      "split": "dev",
+      "sourceId": "src-webhook-delivery",
+      "sourceType": "policy",
+      "text": "Atlas Webhook Signing Policy. Consumers must verify the X-Atlas-Signature header using the workspace signing secret. The signed payload is the exact raw request body, not a reserialized JSON object. A timestamp header accompanies each signature, and consumers should reject events whose timestamp is outside five minutes to prevent replay. Signing secrets are rotated every one hundred eighty days. During rotation, two secrets are valid for twenty-four hours so receivers can update without dropping events. A signature mismatch must be treated as a rejected delivery and logged with the event id. Never log the signing secret or the full signature value. If a receiver cannot access the raw body, it must buffer the request before parsing JSON."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000007",
+      "fileName": "dev-ingestion-quota-policy.txt",
+      "action": "seed",
+      "topicId": "topic-ingestion",
+      "split": "dev",
+      "sourceId": "src-ingestion-quotas",
+      "sourceType": "policy",
+      "text": "Atlas Ingestion Quota Policy. Supported formats are PDF, DOCX, TXT, and Markdown. A document may contain up to two hundred megabytes per file before extraction. Each workspace may store one hundred thousand chunks in total. A single document is capped at five thousand chunks. Configure chunk size between two hundred and two thousand tokens. Overlap may not exceed twenty five percent of the chunk size. A failed ingestion remains visible for seven days with its failure reason, after which it is removed by cleanup jobs. Reindexing reuses the original document text but writes new chunk rows and embeddings. OCR is applied automatically to scanned PDFs. Image-only files may still require manual cleanup. The policy does not charge extra for reindexing, but it counts against workspace chunk storage."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000008",
+      "fileName": "dev-chunking-migration-guide.txt",
+      "action": "seed",
+      "topicId": "topic-ingestion",
+      "split": "dev",
+      "sourceId": "src-ingestion-quotas",
+      "sourceType": "migration-guide",
+      "text": "Atlas Chunking Migration Guide. This guide moves workspaces from the legacy four-hundred-character window to a configurable token-based window. The legacy configuration used a chunk size of four hundred characters and an overlap of eighty characters. The target configuration uses a chunk size between two hundred and two thousand tokens and an overlap no greater than twenty five percent. During migration, keep the original extracted text and write new chunk rows with a new chunking_version value. Do not delete legacy chunks until validation confirms that every document has complete coverage. Reindexing reuses the original document text but writes new chunk rows and embeddings. The migration is idempotent by document id and chunking_version. A validation report must show the count of chunks before and after migration. Rollback restores the previous chunking_version and leaves the new rows unused."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000009",
+      "fileName": "dev-search-api-notes.txt",
+      "action": "seed",
+      "topicId": "topic-search-api",
+      "split": "dev",
+      "sourceId": "src-search-api",
+      "sourceType": "api-notes",
+      "text": "Atlas Search API Reference. The API supports dense vector search, lexical search, and hybrid ranking with reciprocal rank fusion. topK accepts one to twenty-five results and is capped server side. A numeric score_threshold filters dense candidates before the final context window is built. The document_id filter restricts results to one or more uploaded documents. The conversation_id filter restricts results to documents attached to a single conversation. Filters are applied before ranking so irrelevant ownership data never influences scores. Search results include chunk_index, document_id, and the active embedding_space_id. Dense mode reports cosine similarity, lexical mode reports a rank score, and hybrid mode reports a normalized fusion score. The fusion_k parameter defaults to sixty. Requests that set topK above twenty-five receive a 400 validation error."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000010",
+      "fileName": "dev-search-operations-runbook.txt",
+      "action": "seed",
+      "topicId": "topic-search-api",
+      "split": "dev",
+      "sourceId": "src-search-api",
+      "sourceType": "runbook",
+      "text": "Atlas Search Operations Runbook. Use this runbook when search latency or empty results are reported. For an empty result set, first confirm the document reached ready status and that its chunk embedding_space_id matches the active space. If the embedding space does not match, schedule a reindex instead of changing the query. For a 504 gateway timeout, reduce topK or narrow the document_id filter before increasing infrastructure. The runbook names the retrieval.search and retrieval.rerank spans for latency analysis. A sudden drop in lexical results usually indicates a missing text index. A dense-only drop usually indicates a stale embedding cache. Do not raise the production similarity threshold during an incident; the threshold is fixed at 0.50. Capture the request_id from the error response before escalating."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000011",
+      "fileName": "dev-embedding-space-migration.txt",
+      "action": "seed",
+      "topicId": "topic-embedding-spaces",
+      "split": "dev",
+      "sourceId": "src-embedding-spaces",
+      "sourceType": "migration-guide",
+      "text": "Atlas Embedding Space Migration Guide. The local BGE small English model produces 384 dimensions and is used for offline evaluation. The Voyage large context model produces 1024 dimensions and is intended for hosted workloads. Vectors are normalized before storage so cosine similarity is comparable within a space. Each chunk stores its embedding_space_id alongside the vector. Changing embedding models requires a new embedding space and a documented backfill. The space identifier for local evaluation is bge-small-en-v1.5-mean-l2-int8-v1. Chunks with legacy unknown provenance are excluded by the strict policy unless an explicit compatibility override is configured. The HNSW index accelerates dense retrieval for the configured vector dimensions. Reports must name the active embedding space because cosine scores are not comparable across spaces."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000012",
+      "fileName": "dev-embedding-provenance-audit.txt",
+      "action": "seed",
+      "topicId": "topic-embedding-spaces",
+      "split": "dev",
+      "sourceId": "src-embedding-spaces",
+      "sourceType": "audit-memo",
+      "text": "Embedding Provenance Audit Memo. The audit sampled fifteen thousand chunks across four workspaces. Ninety-eight percent of chunks carried a valid embedding_space_id. The remaining two percent had legacy unknown provenance. The strict policy excludes those chunks from retrieval until they are re-embedded. An explicit compatibility override can include legacy vectors during a migration window, but the override must be recorded in the change log. A minority recommendation proposed allowing legacy unknown provenance without an override during migration, which conflicts with the strict policy. The audit found no chunks with mixed dimensions inside a single space. The memo recommends backfilling unknown provenance before changing the active model. Re-embedding the sampled chunks took four hours on the local worker. The audit owner is the retrieval platform team, and the next review is scheduled after the migration completes."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000013",
+      "fileName": "dev-deployment-runbook.txt",
+      "action": "seed",
+      "topicId": "topic-deployment",
+      "split": "dev",
+      "sourceId": "src-deployment",
+      "sourceType": "runbook",
+      "text": "Atlas Deployment Runbook. Production changes require pull request review and a passing validation checklist. The API is deployed on Render and the web client is deployed on Vercel. Database migrations run before the new API process begins serving traffic. The health endpoint /api/health reports database connectivity and the active embedding configuration. Secrets are entered in the hosting dashboard and are never committed to the repository. Preview deployments use a disposable database and must not connect to production data. To roll back, redeploy the previous known good commit and verify /api/health before reopening access. Deployment notes should include the commit SHA and the migration range that was applied. The runbook requires two approvals for any migration that drops a column."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000014",
+      "fileName": "dev-failed-migration-incident.txt",
+      "action": "seed",
+      "topicId": "topic-deployment",
+      "split": "dev",
+      "sourceId": "src-deployment",
+      "sourceType": "incident-notes",
+      "text": "Incident 2026-03-04: Failed Migration. A migration stalled while adding a non-null column to the documents table. The API remained on the previous release because migrations run before the new process serves traffic. Operators did not bypass the migration gate. A temporary exception let the new API start before migrations completed, which contradicted the runbook. The incident commander paused the deployment, restored the previous known good commit on Render, and verified /api/health before reopening access. A dirty migration marker blocked the retry until a reviewer approved a corrective script. The root cause was a missing default value for existing rows. The remediation added a preflight query that checks for null values before the migration starts. Post-incident review confirmed that preview deployments remained isolated on the disposable database."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000015",
+      "fileName": "dev-support-response-policy.txt",
+      "action": "seed",
+      "topicId": "topic-support-sla",
+      "split": "dev",
+      "sourceId": "src-support-sla",
+      "sourceType": "policy",
+      "text": "Atlas Support Response Policy. General support requests can be sent to support@atlas.example and are answered on business days. Priority one incidents receive a first response within one hour. Priority two incidents receive a first response within one business day. Priority three requests receive a first response within three business days. Billing questions should include the workspace identifier and invoice date. Security reports must go to security@atlas.example instead of the general queue. Enterprise customers have a dedicated support channel in addition to email. Status updates are published while an incident is open and a written summary follows within two business days. The policy does not provide telephone support. Weekend coverage is limited to priority one incidents."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000016",
+      "fileName": "dev-support-queue-audit.txt",
+      "action": "seed",
+      "topicId": "topic-support-sla",
+      "split": "dev",
+      "sourceId": "src-support-sla",
+      "sourceType": "audit-memo",
+      "text": "Support Queue Audit Memo. The audit reviewed two thousand tickets from the previous quarter. Routing accuracy for billing questions was ninety-one percent. Security reports routed to the general queue were redirected to security@atlas.example within thirty minutes. Priority one tickets met the one-hour first-response target in ninety-six percent of cases. Priority two tickets met the one-business-day target in eighty-eight percent of cases. The memo recommends adding an automated prompt for the workspace identifier on billing tickets. The audit found no tickets that included a full API key in the message body. The next audit will sample priority three tickets, which were out of scope for this review."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000017",
+      "fileName": "test-billing-policy.txt",
+      "action": "seed",
+      "topicId": "topic-billing",
+      "split": "test",
+      "sourceId": "src-billing",
+      "sourceType": "policy",
+      "text": "Atlas Billing Policy. The Starter plan includes twenty-five documents and one hundred questions per month. The Team plan costs twenty US dollars per user per month and includes five thousand documents. Enterprise billing is custom and adds single sign-on, audit log export, and a dedicated success manager. Monthly quotas do not roll over. Annual billing saves two months compared with monthly billing. Overage questions are billed at two US dollars per one thousand questions. Invoices are available from Billing > Invoices and include the workspace identifier and billing period. Downgrades take effect at the end of the current billing period. A failed payment leaves the workspace read-only until the invoice is settled. Overage documents are billed at five US dollars per one thousand documents."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000018",
+      "fileName": "test-billing-reconciliation-audit.txt",
+      "action": "seed",
+      "topicId": "topic-billing",
+      "split": "test",
+      "sourceId": "src-billing",
+      "sourceType": "audit-memo",
+      "text": "Billing Reconciliation Audit Memo. The finance team reconciled three hundred workspace invoices for the previous quarter. The audit found twelve invoices where the billing period label did not match the usage window. Each affected invoice was corrected with a credit note. The reconciliation confirmed that monthly quotas do not roll over. The audit found that one workspace carried unused questions into the next month under a manual exception, which conflicts with the no-rollover rule. One enterprise customer received a goodwill credit after a failed payment, which is allowed by a manual exception. Overage questions were billed at two US dollars per one thousand questions in every sampled invoice. The memo recommends adding a usage-window column to the invoice export. The next reconciliation is scheduled for the following quarter."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000019",
+      "fileName": "test-data-retention-policy.txt",
+      "action": "seed",
+      "topicId": "topic-data-retention",
+      "split": "test",
+      "sourceId": "src-data-retention",
+      "sourceType": "policy",
+      "text": "Atlas Data Retention Policy. Customer documents are encrypted at rest with AES-256 and in transit with TLS one point three. Data is stored in the region selected at signup, currently the United States or the European Union. Deletion requests are processed within thirty days and remove chunk embeddings with the source document. Audit log entries are retained for one year. Backups are encrypted with separate keys and retained for thirty-five days. A deletion request does not immediately remove copies from backup until the backup retention window expires. Legal holds override normal deletion and are recorded in the audit log. The policy owner is the security team, and exceptions require written approval."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000020",
+      "fileName": "test-retention-audit-memo.txt",
+      "action": "seed",
+      "topicId": "topic-data-retention",
+      "split": "test",
+      "sourceId": "src-data-retention",
+      "sourceType": "audit-memo",
+      "text": "Retention Audit Memo. The audit sampled one hundred deletion requests and confirmed that ninety-seven completed within thirty days. Three requests were delayed by an open legal hold and were closed after the hold was released. The audit found that backup copies expired on schedule after thirty-five days. One legacy export bucket retained objects for forty-five days because a lifecycle rule was missing. The missing rule was corrected and the bucket was reprocessed. Audit log entries were present for every sampled request and were retained for one year. The memo recommends quarterly checks of lifecycle rules. The audit did not find any document content in backup metadata."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000021",
+      "fileName": "test-observability-runbook.txt",
+      "action": "seed",
+      "topicId": "topic-observability",
+      "split": "test",
+      "sourceId": "src-observability",
+      "sourceType": "runbook",
+      "text": "Atlas Observability Runbook. API logs are structured JSON and include request_id, workspace_id, route, status, and duration_ms. Search spans are named retrieval.search and retrieval.rerank so latency can be compared by stage. Dashboards track p95 latency and error rate by route. Alerts fire after five minutes when the error rate exceeds the configured budget. Audit log entries are retained for one year and include actor, action, and target identifiers. Logs must not contain document text or raw API keys. The request_id is returned in error responses so support can correlate a report with server logs. A p95 latency above eight hundred milliseconds for ten minutes triggers a warning. Resource dashboards capture CPU and memory for the API process but do not expose customer content."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000022",
+      "fileName": "test-telemetry-api-notes.txt",
+      "action": "seed",
+      "topicId": "topic-observability",
+      "split": "test",
+      "sourceId": "src-observability",
+      "sourceType": "api-notes",
+      "text": "Atlas Telemetry API Notes. The telemetry endpoint exposes counters and histograms for internal dashboards. A trace_id groups spans across services, while request_id identifies a single inbound request. The API accepts a time range of at most twenty-four hours per query. Retention of raw telemetry samples is seven days, after which only aggregated rollups remain. The endpoint requires the telemetry:read scope. Queries that omit both trace_id and request_id must include a workspace_id. The response includes a histogram bucket count and a p95 estimate. The telemetry API does not return document text or raw API keys. Rate limits for telemetry queries are separate from the public API quota."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000023",
+      "fileName": "test-export-job-migration-guide.txt",
+      "action": "seed",
+      "topicId": "topic-export-jobs",
+      "split": "test",
+      "sourceId": "src-export-jobs",
+      "sourceType": "migration-guide",
+      "text": "Atlas Export Job Migration Guide. This guide migrates bulk exports from synchronous downloads to asynchronous export jobs. Batch export supports CSV and NDJSON output formats. A single export job may include up to fifty gigabytes of extracted text. Jobs are persisted with a checkpoint so they can resume after a worker restart. The migration guide instructs operators to resume from the last checkpoint rather than restarting from the beginning. Export artifacts are retained for seven days after completion. Notifications are sent to the requesting user when a job finishes or fails. The legacy synchronous endpoint remains available for files below one hundred megabytes during the migration window."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000024",
+      "fileName": "test-export-job-runbook.txt",
+      "action": "seed",
+      "topicId": "topic-export-jobs",
+      "split": "test",
+      "sourceId": "src-export-jobs",
+      "sourceType": "runbook",
+      "text": "Atlas Export Job Runbook. Use this runbook when an export job stalls or fails. For a stalled job, check the worker heartbeat and the last recorded checkpoint. The runbook says to restart the job from the beginning after a worker replacement, even when a checkpoint exists, to avoid partially written CSV rows. This differs from the migration guide recommendation. For a failed job, inspect the failure reason and retry once before escalating. Export job artifacts are retained for seven days after completion. The runbook requires notification through the requesting user's email. A job above fifty gigabytes must be split into multiple requests. The worker heartbeat interval is thirty seconds."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000025",
+      "fileName": "test-tenant-isolation-policy.txt",
+      "action": "seed",
+      "topicId": "topic-tenant-isolation",
+      "split": "test",
+      "sourceId": "src-tenant-isolation",
+      "sourceType": "policy",
+      "text": "Atlas Tenant Isolation Policy. Every query must filter by tenant_id before ranking. The tenant_id column is present on documents, chunks, conversations, and messages. Dense, lexical, and hybrid retrieval all apply the tenant filter before scoring. A document_id filter must never widen visibility beyond the requesting tenant. A conversation_id filter must resolve only attachments owned by the same tenant. Cross-tenant identifiers always return an empty result rather than an error. Audit events record the actor, tenant_id, route, and target identifier. The policy forbids shared embedding caches across tenants. A release that changes query construction requires an isolation review."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000026",
+      "fileName": "test-tenant-isolation-incident.txt",
+      "action": "seed",
+      "topicId": "topic-tenant-isolation",
+      "split": "test",
+      "sourceId": "src-tenant-isolation",
+      "sourceType": "incident-notes",
+      "text": "Incident 2026-04-02: Cross-Tenant Query. A newly added export route omitted the tenant_id filter and returned rows from another workspace. The route was disabled within fifteen minutes of detection. The incident affected one tenant and twelve exported rows. The root cause was a query builder that copied the ranking clause but not the ownership predicate. The remediation added the tenant_id predicate to the shared query builder and a regression test for every route. The incident did not affect dense, lexical, or hybrid search because those paths already applied the tenant filter. Post-incident review recommended requiring an isolation review for any new export route. The affected tenant was notified and the exported rows were deleted."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000027",
+      "fileName": "test-sso-api-notes.txt",
+      "action": "seed",
+      "topicId": "topic-sso",
+      "split": "test",
+      "sourceId": "src-sso",
+      "sourceType": "api-notes",
+      "text": "Atlas SSO API Notes. Atlas supports SAML two point zero and OpenID Connect for single sign-on. The service provider metadata URL is /api/sso/metadata. The SAML entity ID must be the workspace identifier prefixed with urn:atlas:sso:. Administrators upload the identity provider certificate from Settings > SSO. Certificates expire after three hundred sixty-five days and must be rotated before expiry. The API returns 409 when a domain is already claimed by another workspace. Just-in-time provisioning creates a member on first login when enabled. SCIM provisioning uses a separate bearer token and is documented in the SCIM API notes. SSO sessions expire after eight hours by default."
+    },
+    {
+      "id": "d3000000-0000-4000-8000-000000000028",
+      "fileName": "test-sso-audit-memo.txt",
+      "action": "seed",
+      "topicId": "topic-sso",
+      "split": "test",
+      "sourceId": "src-sso",
+      "sourceType": "audit-memo",
+      "text": "SSO Configuration Audit Memo. The audit reviewed forty enterprise workspaces. Thirty-two used SAML and eight used OpenID Connect. Domain verification was present for every workspace. The audit found two workspaces with certificates expiring within thirty days and asked their administrators to rotate them. SCIM provisioning was enabled for twenty workspaces and used a separate bearer token in all cases. The memo notes that SSO sessions were observed at twelve hours in one legacy workspace, which conflicts with the documented eight-hour default. That workspace was migrated to the current configuration. The audit found no workspace with an unverified domain. Next review is scheduled in six months."
+    }
+  ],
+  "cases": [
+    {
+      "id": "dev-auth-header",
+      "kind": "answerable",
+      "tags": ["factual", "authentication", "header"],
+      "split": "dev",
+      "topicId": "topic-auth-keys",
+      "datasetVersion": "3.0.0",
+      "query": "How must an API key be sent with each request?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000001", "marker": "token in the Authorization header as Bearer <api_key>", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-auth-personal-expiry",
+      "kind": "answerable",
+      "tags": ["factual", "authentication", "expiry"],
+      "split": "dev",
+      "topicId": "topic-auth-keys",
+      "datasetVersion": "3.0.0",
+      "query": "When do personal API keys expire by default?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000001", "marker": "Personal keys expire after ninety days", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-auth-service-expiry",
+      "kind": "answerable",
+      "tags": ["factual", "authentication", "expiry"],
+      "split": "dev",
+      "topicId": "topic-auth-keys",
+      "datasetVersion": "3.0.0",
+      "query": "How long are service account keys valid?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000001", "marker": "Service account keys expire after three hundred sixty-five days", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-auth-prefix",
+      "kind": "exact-identifier",
+      "tags": ["exact-identifier", "authentication", "prefix"],
+      "split": "dev",
+      "topicId": "topic-auth-keys",
+      "datasetVersion": "3.0.0",
+      "query": "Which prefix marks a production API key?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000001", "marker": "key prefix atlas_live_ identifies production keys", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-auth-status-codes",
+      "kind": "answerable",
+      "tags": ["factual", "authentication", "status-code"],
+      "split": "dev",
+      "topicId": "topic-auth-keys",
+      "datasetVersion": "3.0.0",
+      "query": "Which status code means a key is missing versus missing a scope?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000001", "marker": "missing or malformed key returns a 401 response code", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000001", "marker": "valid key without the required scope returns a 403 response code", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-auth-rotation-overlap",
+      "kind": "cross-chunk",
+      "tags": ["cross-chunk", "rotation", "runbook"],
+      "split": "dev",
+      "topicId": "topic-auth-keys",
+      "datasetVersion": "3.0.0",
+      "query": "What is the normal key rotation overlap window and how does emergency rotation differ?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000002", "marker": "overlap window of seven days", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000002", "marker": "Emergency rotation removes the seven-day overlap", "grade": 2 }
+      ]
+    },
+    {
+      "id": "dev-auth-revocation",
+      "kind": "cross-document",
+      "tags": ["cross-document", "revocation", "compromise"],
+      "split": "dev",
+      "topicId": "topic-auth-keys",
+      "datasetVersion": "3.0.0",
+      "query": "What happens when a key is revoked and what should be done if compromise is suspected?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000001", "marker": "A revoked key stops working immediately", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000002", "marker": "If a key is suspected compromised, revoke it first", "grade": 2 }
+      ]
+    },
+    {
+      "id": "dev-auth-key-types-ambiguous",
+      "kind": "ambiguous",
+      "tags": ["ambiguous", "key-types"],
+      "split": "dev",
+      "topicId": "topic-auth-keys",
+      "datasetVersion": "3.0.0",
+      "query": "What permissions apply to an API key?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000001", "marker": "Personal keys inherit the creator's permissions", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000001", "marker": "Service account keys have explicit scopes", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-auth-personal-scope",
+      "kind": "similar-terminology",
+      "tags": ["similar-terminology", "personal-key"],
+      "split": "dev",
+      "topicId": "topic-auth-keys",
+      "datasetVersion": "3.0.0",
+      "query": "Which permissions does a personal key inherit?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000001", "marker": "Personal keys inherit the creator's permissions", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-auth-unanswerable-key-value",
+      "kind": "unanswerable",
+      "tags": ["unanswerable", "absence", "secret"],
+      "split": "dev",
+      "topicId": "topic-auth-keys",
+      "datasetVersion": "3.0.0",
+      "query": "What is the full value of an existing production API key?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["full key value", "secret key is available in the dashboard"],
+      "notes": "The policy only states that keys are shown once and audited with the last four characters; no actual key value exists in the corpus."
+    },
+    {
+      "id": "dev-rate-quota",
+      "kind": "answerable",
+      "tags": ["factual", "rate-limit", "quota"],
+      "split": "dev",
+      "topicId": "topic-rate-limits",
+      "datasetVersion": "3.0.0",
+      "query": "What is the default request quota per workspace?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000003", "marker": "one thousand requests per minute per workspace", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-rate-burst",
+      "kind": "answerable",
+      "tags": ["factual", "rate-limit", "burst"],
+      "split": "dev",
+      "topicId": "topic-rate-limits",
+      "datasetVersion": "3.0.0",
+      "query": "How much burst allowance is available for short spikes?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000003", "marker": "burst allowance of two hundred requests", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-rate-headers",
+      "kind": "exact-identifier",
+      "tags": ["exact-identifier", "rate-limit", "header"],
+      "split": "dev",
+      "topicId": "topic-rate-limits",
+      "datasetVersion": "3.0.0",
+      "query": "Which headers report remaining quota and reset time?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000003", "marker": "X-RateLimit-Remaining and X-RateLimit-Reset", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-rate-spikes-and-batch",
+      "kind": "cross-chunk",
+      "tags": ["cross-chunk", "burst", "batch"],
+      "split": "dev",
+      "topicId": "topic-rate-limits",
+      "datasetVersion": "3.0.0",
+      "query": "How are short spikes and batch ingestion counted against the rate limit?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000003", "marker": "burst allowance of two hundred requests", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000003", "marker": "batch ingestion endpoint counts as one request per hundred documents", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-rate-incident-crossdoc",
+      "kind": "cross-document",
+      "tags": ["cross-document", "incident", "quota"],
+      "split": "dev",
+      "topicId": "topic-rate-limits",
+      "datasetVersion": "3.0.0",
+      "query": "What was the temporary quota during the February rate limit incident compared with the default?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000003", "marker": "default quota is one thousand requests per minute", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000004", "marker": "reduced the temporary workspace quota to five hundred requests per minute", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-rate-conflict-default",
+      "kind": "conflicting-evidence",
+      "tags": ["conflicting-evidence", "default", "quota"],
+      "split": "dev",
+      "topicId": "topic-rate-limits",
+      "datasetVersion": "3.0.0",
+      "query": "What is the default requests-per-minute quota?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000003", "marker": "default quota is one thousand requests per minute", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000004", "marker": "recommended an eight hundred requests per minute default", "grade": 3 }
+      ],
+      "notes": "The public notes state one thousand while the incident review recommended eight hundred; the change was not applied, so the evidence conflicts."
+    },
+    {
+      "id": "dev-rate-region-ambiguous",
+      "kind": "ambiguous",
+      "tags": ["ambiguous", "region", "quota"],
+      "split": "dev",
+      "topicId": "topic-rate-limits",
+      "datasetVersion": "3.0.0",
+      "query": "What quota applies to short traffic spikes in the affected region?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000003", "marker": "burst allowance of two hundred requests", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000004", "marker": "temporary workspace quota to five hundred requests per minute", "grade": 2 }
+      ]
+    },
+    {
+      "id": "dev-rate-unanswerable-stock",
+      "kind": "unanswerable",
+      "tags": ["unanswerable", "absence", "finance"],
+      "split": "dev",
+      "topicId": "topic-rate-limits",
+      "datasetVersion": "3.0.0",
+      "query": "What is Atlas's current stock price?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["current stock price", "share price"],
+      "notes": "The corpus contains no financial market data."
+    },
+    {
+      "id": "dev-rate-insufficient-window",
+      "kind": "insufficient-evidence",
+      "tags": ["insufficient-evidence", "rate-limit", "window"],
+      "split": "dev",
+      "topicId": "topic-rate-limits",
+      "datasetVersion": "3.0.0",
+      "query": "What is the exact sliding-window duration in seconds?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["window size in seconds", "exact window duration"],
+      "notes": "The notes say the limiter uses a sliding window but never state its duration."
+    },
+    {
+      "id": "dev-rate-batch",
+      "kind": "answerable",
+      "tags": ["factual", "rate-limit", "batch"],
+      "split": "dev",
+      "topicId": "topic-rate-limits",
+      "datasetVersion": "3.0.0",
+      "query": "How is batch ingestion counted toward quota?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000003", "marker": "batch ingestion endpoint counts as one request per hundred documents", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-webhook-https",
+      "kind": "answerable",
+      "tags": ["factual", "webhook", "transport"],
+      "split": "dev",
+      "topicId": "topic-webhooks",
+      "datasetVersion": "3.0.0",
+      "query": "Are plain HTTP webhook targets accepted?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000005", "marker": "HTTPS; plain HTTP targets are rejected", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-webhook-signature",
+      "kind": "answerable",
+      "tags": ["factual", "webhook", "signature"],
+      "split": "dev",
+      "topicId": "topic-webhooks",
+      "datasetVersion": "3.0.0",
+      "query": "How are webhook payload signatures computed?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000005", "marker": "signature in X-Atlas-Signature computed as an HMAC SHA-256 digest", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-webhook-header",
+      "kind": "exact-identifier",
+      "tags": ["exact-identifier", "webhook", "header"],
+      "split": "dev",
+      "topicId": "topic-webhooks",
+      "datasetVersion": "3.0.0",
+      "query": "Which header carries the webhook signature?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000005", "marker": "X-Atlas-Signature", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-webhook-retry-timeout",
+      "kind": "cross-chunk",
+      "tags": ["cross-chunk", "retry", "timeout"],
+      "split": "dev",
+      "topicId": "topic-webhooks",
+      "datasetVersion": "3.0.0",
+      "query": "How many retry attempts occur and how long does each attempt wait?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000005", "marker": "five retry attempts with exponential backoff", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000005", "marker": "ten seconds per attempt", "grade": 2 }
+      ]
+    },
+    {
+      "id": "dev-webhook-crossdoc-signing",
+      "kind": "cross-document",
+      "tags": ["cross-document", "signature", "raw-body"],
+      "split": "dev",
+      "topicId": "topic-webhooks",
+      "datasetVersion": "3.0.0",
+      "query": "How should a consumer verify a webhook signature and which payload should be used?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000005", "marker": "HMAC SHA-256 digest of the raw request body", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000006", "marker": "exact raw request body, not a reserialized JSON object", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-webhook-idempotent",
+      "kind": "answerable",
+      "tags": ["factual", "webhook", "idempotency"],
+      "split": "dev",
+      "topicId": "topic-webhooks",
+      "datasetVersion": "3.0.0",
+      "query": "What must webhook handlers do because delivery is at least once?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000005", "marker": "handlers must be idempotent by event id", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-webhook-disable",
+      "kind": "answerable",
+      "tags": ["factual", "webhook", "failure"],
+      "split": "dev",
+      "topicId": "topic-webhooks",
+      "datasetVersion": "3.0.0",
+      "query": "When does Atlas disable a webhook endpoint?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000005", "marker": "disabled after fifty consecutive failures", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-webhook-replay-window",
+      "kind": "answerable",
+      "tags": ["factual", "webhook", "replay"],
+      "split": "dev",
+      "topicId": "topic-webhooks",
+      "datasetVersion": "3.0.0",
+      "query": "How old can a webhook timestamp be before a consumer rejects it?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000006", "marker": "outside five minutes", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-webhook-ambiguous-windows",
+      "kind": "ambiguous",
+      "tags": ["ambiguous", "retry", "rotation"],
+      "split": "dev",
+      "topicId": "topic-webhooks",
+      "datasetVersion": "3.0.0",
+      "query": "What retry and rotation windows apply to webhook delivery?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000005", "marker": "five retry attempts with exponential backoff", "grade": 2 },
+        { "documentId": "d3000000-0000-4000-8000-000000000006", "marker": "two secrets are valid for twenty-four hours", "grade": 2 }
+      ]
+    },
+    {
+      "id": "dev-webhook-unanswerable-address",
+      "kind": "unanswerable",
+      "tags": ["unanswerable", "absence", "company"],
+      "split": "dev",
+      "topicId": "topic-webhooks",
+      "datasetVersion": "3.0.0",
+      "query": "What is the street address of the Atlas headquarters?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["headquarters street address", "mailing address"],
+      "notes": "The corpus contains no physical office address."
+    },
+    {
+      "id": "dev-webhook-insufficient-tls",
+      "kind": "insufficient-evidence",
+      "tags": ["insufficient-evidence", "webhook", "tls"],
+      "split": "dev",
+      "topicId": "topic-webhooks",
+      "datasetVersion": "3.0.0",
+      "query": "Which minimum TLS version must webhook endpoints support?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["TLS version", "minimum TLS version"],
+      "notes": "The API notes require HTTPS but do not state a minimum TLS version."
+    },
+    {
+      "id": "dev-ingest-formats",
+      "kind": "answerable",
+      "tags": ["factual", "ingestion", "formats"],
+      "split": "dev",
+      "topicId": "topic-ingestion",
+      "datasetVersion": "3.0.0",
+      "query": "Which document formats can Atlas ingest?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000007", "marker": "Supported formats are PDF, DOCX, TXT, and Markdown", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-ingest-chunk-size",
+      "kind": "answerable",
+      "tags": ["factual", "ingestion", "chunk-size"],
+      "split": "dev",
+      "topicId": "topic-ingestion",
+      "datasetVersion": "3.0.0",
+      "query": "What chunk size range is allowed during ingestion?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000007", "marker": "chunk size between two hundred and two thousand tokens", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-ingest-overlap",
+      "kind": "answerable",
+      "tags": ["factual", "ingestion", "overlap"],
+      "split": "dev",
+      "topicId": "topic-ingestion",
+      "datasetVersion": "3.0.0",
+      "query": "What is the maximum chunk overlap percentage?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000007", "marker": "Overlap may not exceed twenty five percent", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-ingest-limits",
+      "kind": "exact-identifier",
+      "tags": ["exact-identifier", "ingestion", "quota"],
+      "split": "dev",
+      "topicId": "topic-ingestion",
+      "datasetVersion": "3.0.0",
+      "query": "What are the per-file and per-workspace ingestion limits?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000007", "marker": "two hundred megabytes per file", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000007", "marker": "one hundred thousand chunks in total", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-ingest-crosschunk",
+      "kind": "cross-chunk",
+      "tags": ["cross-chunk", "ingestion", "failure"],
+      "split": "dev",
+      "topicId": "topic-ingestion",
+      "datasetVersion": "3.0.0",
+      "query": "What is the per-document chunk cap and how long do failed ingestions remain visible?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000007", "marker": "A single document is capped at five thousand chunks", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000007", "marker": "failed ingestion remains visible for seven days", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-ingest-crossdoc-reindex",
+      "kind": "cross-document",
+      "tags": ["cross-document", "reindex", "migration"],
+      "split": "dev",
+      "topicId": "topic-ingestion",
+      "datasetVersion": "3.0.0",
+      "query": "What is preserved during reindexing and is there an extra charge?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000007", "marker": "does not charge extra for reindexing", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000008", "marker": "keep the original extracted text", "grade": 2 }
+      ]
+    },
+    {
+      "id": "dev-ingest-ambiguous-chunk-target",
+      "kind": "ambiguous",
+      "tags": ["ambiguous", "chunk-size", "migration"],
+      "split": "dev",
+      "topicId": "topic-ingestion",
+      "datasetVersion": "3.0.0",
+      "query": "What chunk size should be used after migration?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000007", "marker": "chunk size between two hundred and two thousand tokens", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000008", "marker": "legacy configuration used a chunk size of four hundred characters", "grade": 2 }
+      ]
+    },
+    {
+      "id": "dev-ingest-similar-overlap",
+      "kind": "similar-terminology",
+      "tags": ["similar-terminology", "overlap", "percentage"],
+      "split": "dev",
+      "topicId": "topic-ingestion",
+      "datasetVersion": "3.0.0",
+      "query": "What is the maximum overlap as a share of chunk size?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000007", "marker": "Overlap may not exceed twenty five percent", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-ingest-unanswerable-founding",
+      "kind": "unanswerable",
+      "tags": ["unanswerable", "absence", "company"],
+      "split": "dev",
+      "topicId": "topic-ingestion",
+      "datasetVersion": "3.0.0",
+      "query": "In what year was Atlas founded?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["founded in", "founding year"],
+      "notes": "No founding date appears in the corpus."
+    },
+    {
+      "id": "dev-ingest-insufficient-reindex-duration",
+      "kind": "insufficient-evidence",
+      "tags": ["insufficient-evidence", "reindex", "duration"],
+      "split": "dev",
+      "topicId": "topic-ingestion",
+      "datasetVersion": "3.0.0",
+      "query": "How long does a full workspace reindex take?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["full workspace reindex takes", "reindex duration"],
+      "notes": "The corpus describes reindex behaviour but never gives a full-workspace duration."
+    },
+    {
+      "id": "dev-search-modes",
+      "kind": "answerable",
+      "tags": ["factual", "search", "modes"],
+      "split": "dev",
+      "topicId": "topic-search-api",
+      "datasetVersion": "3.0.0",
+      "query": "Which ranking modes does the Search API expose?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000009", "marker": "dense vector search, lexical search, and hybrid ranking", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-search-topk",
+      "kind": "exact-identifier",
+      "tags": ["exact-identifier", "search", "topk"],
+      "split": "dev",
+      "topicId": "topic-search-api",
+      "datasetVersion": "3.0.0",
+      "query": "What is the allowed range for topK?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000009", "marker": "topK accepts one to twenty-five results", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-search-score-threshold",
+      "kind": "answerable",
+      "tags": ["factual", "search", "threshold"],
+      "split": "dev",
+      "topicId": "topic-search-api",
+      "datasetVersion": "3.0.0",
+      "query": "What does score_threshold filter?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000009", "marker": "score_threshold filters dense candidates", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-search-filters-fusion",
+      "kind": "cross-chunk",
+      "tags": ["cross-chunk", "search", "filters"],
+      "split": "dev",
+      "topicId": "topic-search-api",
+      "datasetVersion": "3.0.0",
+      "query": "When are filters applied and what is the default fusion_k?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000009", "marker": "Filters are applied before ranking", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000009", "marker": "fusion_k parameter defaults to sixty", "grade": 2 }
+      ]
+    },
+    {
+      "id": "dev-search-crossdoc-embedding",
+      "kind": "cross-document",
+      "tags": ["cross-document", "search", "embedding-space"],
+      "split": "dev",
+      "topicId": "topic-search-api",
+      "datasetVersion": "3.0.0",
+      "query": "How does the active embedding space affect search results and troubleshooting?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000009", "marker": "active embedding_space_id", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000010", "marker": "embedding_space_id matches the active space", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-search-ambiguous-scores",
+      "kind": "ambiguous",
+      "tags": ["ambiguous", "search", "score"],
+      "split": "dev",
+      "topicId": "topic-search-api",
+      "datasetVersion": "3.0.0",
+      "query": "What score should be used to compare dense and hybrid results?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000009", "marker": "Dense mode reports cosine similarity", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000009", "marker": "hybrid mode reports a normalized fusion score", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-search-similar-fusion-k",
+      "kind": "similar-terminology",
+      "tags": ["similar-terminology", "fusion", "candidate-count"],
+      "split": "dev",
+      "topicId": "topic-search-api",
+      "datasetVersion": "3.0.0",
+      "query": "What is the default number of candidates fused in hybrid search?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000009", "marker": "fusion_k parameter defaults to sixty", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-search-unanswerable-phone",
+      "kind": "unanswerable",
+      "tags": ["unanswerable", "absence", "support"],
+      "split": "dev",
+      "topicId": "topic-search-api",
+      "datasetVersion": "3.0.0",
+      "query": "What is the Atlas support phone number?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["support phone number", "telephone number"],
+      "notes": "The corpus explicitly states telephone support is not provided."
+    },
+    {
+      "id": "dev-search-insufficient-cache",
+      "kind": "insufficient-evidence",
+      "tags": ["insufficient-evidence", "search", "cache"],
+      "split": "dev",
+      "topicId": "topic-search-api",
+      "datasetVersion": "3.0.0",
+      "query": "What is the query embedding cache TTL?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["cache TTL", "cache lifetime"],
+      "notes": "The runbook mentions a stale cache but no TTL."
+    },
+    {
+      "id": "dev-search-empty-results",
+      "kind": "answerable",
+      "tags": ["factual", "search", "troubleshooting"],
+      "split": "dev",
+      "topicId": "topic-search-api",
+      "datasetVersion": "3.0.0",
+      "query": "Why might a search return no results after a successful ingestion?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000010", "marker": "embedding_space_id matches the active space", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-search-timeout",
+      "kind": "answerable",
+      "tags": ["factual", "search", "timeout"],
+      "split": "dev",
+      "topicId": "topic-search-api",
+      "datasetVersion": "3.0.0",
+      "query": "What can reduce a 504 gateway timeout on search?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000010", "marker": "reduce topK or narrow the document_id filter", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-embed-local-dimensions",
+      "kind": "answerable",
+      "tags": ["factual", "embedding", "dimensions"],
+      "split": "dev",
+      "topicId": "topic-embedding-spaces",
+      "datasetVersion": "3.0.0",
+      "query": "How many dimensions does the local BGE model produce?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000011", "marker": "BGE small English model produces 384 dimensions", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-embed-hosted-dimensions",
+      "kind": "answerable",
+      "tags": ["factual", "embedding", "dimensions"],
+      "split": "dev",
+      "topicId": "topic-embedding-spaces",
+      "datasetVersion": "3.0.0",
+      "query": "How many dimensions does the Voyage large context model produce?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000011", "marker": "Voyage large context model produces 1024 dimensions", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-embed-space-id",
+      "kind": "exact-identifier",
+      "tags": ["exact-identifier", "embedding", "space-id"],
+      "split": "dev",
+      "topicId": "topic-embedding-spaces",
+      "datasetVersion": "3.0.0",
+      "query": "What is the local evaluation embedding space identifier?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000011", "marker": "bge-small-en-v1.5-mean-l2-int8-v1", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-embed-normalization-reports",
+      "kind": "cross-chunk",
+      "tags": ["cross-chunk", "embedding", "normalization"],
+      "split": "dev",
+      "topicId": "topic-embedding-spaces",
+      "datasetVersion": "3.0.0",
+      "query": "Why are vectors normalized and what must reports name?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000011", "marker": "Vectors are normalized before storage", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000011", "marker": "Reports must name the active embedding space", "grade": 2 }
+      ]
+    },
+    {
+      "id": "dev-embed-crossdoc-provenance",
+      "kind": "cross-document",
+      "tags": ["cross-document", "embedding", "provenance"],
+      "split": "dev",
+      "topicId": "topic-embedding-spaces",
+      "datasetVersion": "3.0.0",
+      "query": "How are chunks with unknown provenance handled under strict policy and override?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000011", "marker": "excluded by the strict policy", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000012", "marker": "explicit compatibility override can include legacy vectors", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-embed-conflict-provenance",
+      "kind": "conflicting-evidence",
+      "tags": ["conflicting-evidence", "embedding", "provenance"],
+      "split": "dev",
+      "topicId": "topic-embedding-spaces",
+      "datasetVersion": "3.0.0",
+      "query": "Can legacy unknown-provenance chunks be retrieved during migration?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000011", "marker": "excluded by the strict policy", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000012", "marker": "allowing legacy unknown provenance without an override", "grade": 3 }
+      ],
+      "notes": "The migration guide requires exclusion or an override, while a minority audit recommendation allows no override."
+    },
+    {
+      "id": "dev-embed-ambiguous-model",
+      "kind": "ambiguous",
+      "tags": ["ambiguous", "embedding", "model"],
+      "split": "dev",
+      "topicId": "topic-embedding-spaces",
+      "datasetVersion": "3.0.0",
+      "query": "Which embedding model should production use?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000011", "marker": "local BGE small English model produces 384 dimensions", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000011", "marker": "Voyage large context model produces 1024 dimensions", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-embed-similar-space-field",
+      "kind": "similar-terminology",
+      "tags": ["similar-terminology", "embedding", "provenance"],
+      "split": "dev",
+      "topicId": "topic-embedding-spaces",
+      "datasetVersion": "3.0.0",
+      "query": "What field records which embedding model produced a vector?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000011", "marker": "embedding_space_id alongside the vector", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-embed-backfill",
+      "kind": "answerable",
+      "tags": ["factual", "embedding", "backfill"],
+      "split": "dev",
+      "topicId": "topic-embedding-spaces",
+      "datasetVersion": "3.0.0",
+      "query": "What is required when changing embedding models?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000011", "marker": "requires a new embedding space and a documented backfill", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-embed-unanswerable-employees",
+      "kind": "unanswerable",
+      "tags": ["unanswerable", "absence", "company"],
+      "split": "dev",
+      "topicId": "topic-embedding-spaces",
+      "datasetVersion": "3.0.0",
+      "query": "How many employees work at Atlas worldwide?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["number of employees", "employee count"],
+      "notes": "The corpus contains no employee counts."
+    },
+    {
+      "id": "dev-embed-insufficient-cost",
+      "kind": "insufficient-evidence",
+      "tags": ["insufficient-evidence", "embedding", "cost"],
+      "split": "dev",
+      "topicId": "topic-embedding-spaces",
+      "datasetVersion": "3.0.0",
+      "query": "What is the cost per million tokens for the Voyage large context model?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["embedding cost", "cost per million tokens"],
+      "notes": "The corpus names the hosted model but contains no pricing."
+    },
+    {
+      "id": "dev-deploy-platforms",
+      "kind": "answerable",
+      "tags": ["factual", "deployment", "platform"],
+      "split": "dev",
+      "topicId": "topic-deployment",
+      "datasetVersion": "3.0.0",
+      "query": "Where are the API and web client deployed?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000013", "marker": "API is deployed on Render", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000013", "marker": "web client is deployed on Vercel", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-deploy-migration-timing",
+      "kind": "answerable",
+      "tags": ["factual", "deployment", "migration"],
+      "split": "dev",
+      "topicId": "topic-deployment",
+      "datasetVersion": "3.0.0",
+      "query": "When do database migrations run during deployment?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000013", "marker": "Database migrations run before the new API process", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-deploy-health",
+      "kind": "exact-identifier",
+      "tags": ["exact-identifier", "deployment", "health"],
+      "split": "dev",
+      "topicId": "topic-deployment",
+      "datasetVersion": "3.0.0",
+      "query": "Which health endpoint reports database connectivity?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000013", "marker": "/api/health reports database connectivity", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-deploy-crosschunk-rollback",
+      "kind": "cross-chunk",
+      "tags": ["cross-chunk", "deployment", "rollback"],
+      "split": "dev",
+      "topicId": "topic-deployment",
+      "datasetVersion": "3.0.0",
+      "query": "What must happen before new API traffic starts and what is the rollback step?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000013", "marker": "Database migrations run before the new API process", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000013", "marker": "redeploy the previous known good commit", "grade": 2 }
+      ]
+    },
+    {
+      "id": "dev-deploy-crossdoc-gate",
+      "kind": "cross-document",
+      "tags": ["cross-document", "deployment", "migration-gate"],
+      "split": "dev",
+      "topicId": "topic-deployment",
+      "datasetVersion": "3.0.0",
+      "query": "What does the deployment process require before the new API serves traffic?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000013", "marker": "Database migrations run before the new API process", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000014", "marker": "did not bypass the migration gate", "grade": 2 }
+      ]
+    },
+    {
+      "id": "dev-deploy-conflict-order",
+      "kind": "conflicting-evidence",
+      "tags": ["conflicting-evidence", "deployment", "migration"],
+      "split": "dev",
+      "topicId": "topic-deployment",
+      "datasetVersion": "3.0.0",
+      "query": "Must database migrations complete before the new API serves traffic?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000013", "marker": "Database migrations run before the new API process", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000014", "marker": "new API start before migrations completed", "grade": 3 }
+      ],
+      "notes": "The runbook requires migrations first, while the incident note records a temporary exception that started the API early."
+    },
+    {
+      "id": "dev-deploy-similar-preview-db",
+      "kind": "similar-terminology",
+      "tags": ["similar-terminology", "deployment", "preview"],
+      "split": "dev",
+      "topicId": "topic-deployment",
+      "datasetVersion": "3.0.0",
+      "query": "Which database should a preview deployment use?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000013", "marker": "Preview deployments use a disposable database", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-deploy-ambiguous-checks",
+      "kind": "ambiguous",
+      "tags": ["ambiguous", "deployment", "checks"],
+      "split": "dev",
+      "topicId": "topic-deployment",
+      "datasetVersion": "3.0.0",
+      "query": "What checks are required before a deployment?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000013", "marker": "Secrets are entered in the hosting dashboard", "grade": 2 },
+        { "documentId": "d3000000-0000-4000-8000-000000000014", "marker": "preflight query that checks for null values", "grade": 2 }
+      ]
+    },
+    {
+      "id": "dev-deploy-unanswerable-address",
+      "kind": "unanswerable",
+      "tags": ["unanswerable", "absence", "company"],
+      "split": "dev",
+      "topicId": "topic-deployment",
+      "datasetVersion": "3.0.0",
+      "query": "What is the office address of Atlas?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["headquarters street address", "office address"],
+      "notes": "No office address is present in the corpus."
+    },
+    {
+      "id": "dev-deploy-insufficient-duration",
+      "kind": "insufficient-evidence",
+      "tags": ["insufficient-evidence", "deployment", "duration"],
+      "split": "dev",
+      "topicId": "topic-deployment",
+      "datasetVersion": "3.0.0",
+      "query": "How long does a production deployment take end to end?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["average deploy duration", "deployment takes"],
+      "notes": "The runbook describes ordering but not total duration."
+    },
+    {
+      "id": "dev-deploy-secrets",
+      "kind": "answerable",
+      "tags": ["factual", "deployment", "secrets"],
+      "split": "dev",
+      "topicId": "topic-deployment",
+      "datasetVersion": "3.0.0",
+      "query": "How are deployment secrets handled?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000013", "marker": "Secrets are entered in the hosting dashboard and are never committed", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-support-p1",
+      "kind": "answerable",
+      "tags": ["factual", "support", "priority"],
+      "split": "dev",
+      "topicId": "topic-support-sla",
+      "datasetVersion": "3.0.0",
+      "query": "What is the first-response target for a priority one incident?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000015", "marker": "Priority one incidents receive a first response within one hour", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-support-email",
+      "kind": "exact-identifier",
+      "tags": ["exact-identifier", "support", "email"],
+      "split": "dev",
+      "topicId": "topic-support-sla",
+      "datasetVersion": "3.0.0",
+      "query": "Which email address handles general support requests?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000015", "marker": "support@atlas.example", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-support-crosschunk-p2-summary",
+      "kind": "cross-chunk",
+      "tags": ["cross-chunk", "support", "priority"],
+      "split": "dev",
+      "topicId": "topic-support-sla",
+      "datasetVersion": "3.0.0",
+      "query": "What are the priority two response target and the post-incident summary deadline?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000015", "marker": "Priority two incidents receive a first response within one business day", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000015", "marker": "written summary follows within two business days", "grade": 2 }
+      ]
+    },
+    {
+      "id": "dev-support-crossdoc-security",
+      "kind": "cross-document",
+      "tags": ["cross-document", "support", "security"],
+      "split": "dev",
+      "topicId": "topic-support-sla",
+      "datasetVersion": "3.0.0",
+      "query": "Where do security reports go and how quickly were misrouted reports corrected?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000015", "marker": "Security reports must go to security@atlas.example", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000016", "marker": "redirected to security@atlas.example within thirty minutes", "grade": 2 }
+      ]
+    },
+    {
+      "id": "dev-support-ambiguous-email",
+      "kind": "ambiguous",
+      "tags": ["ambiguous", "support", "routing"],
+      "split": "dev",
+      "topicId": "topic-support-sla",
+      "datasetVersion": "3.0.0",
+      "query": "Which email address should I use for a security issue?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000015", "marker": "General support requests can be sent to support@atlas.example", "grade": 2 },
+        { "documentId": "d3000000-0000-4000-8000-000000000015", "marker": "Security reports must go to security@atlas.example", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-support-similar-p3",
+      "kind": "similar-terminology",
+      "tags": ["similar-terminology", "support", "priority"],
+      "split": "dev",
+      "topicId": "topic-support-sla",
+      "datasetVersion": "3.0.0",
+      "query": "What is the first-response target for a priority three request?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000015", "marker": "Priority three requests receive a first response within three business days", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-support-unanswerable-colour",
+      "kind": "unanswerable",
+      "tags": ["unanswerable", "absence", "company"],
+      "split": "dev",
+      "topicId": "topic-support-sla",
+      "datasetVersion": "3.0.0",
+      "query": "What is the company's official colour?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["official colour", "company color"],
+      "notes": "The corpus contains no brand colour."
+    },
+    {
+      "id": "dev-support-insufficient-weekend-p2",
+      "kind": "insufficient-evidence",
+      "tags": ["insufficient-evidence", "support", "weekend"],
+      "split": "dev",
+      "topicId": "topic-support-sla",
+      "datasetVersion": "3.0.0",
+      "query": "What is the priority two response target on weekends?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["weekend response time for priority two", "priority two weekend coverage"],
+      "notes": "The policy says weekend coverage is limited to priority one but gives no priority two weekend target."
+    },
+    {
+      "id": "dev-support-written-summary",
+      "kind": "answerable",
+      "tags": ["factual", "support", "incident"],
+      "split": "dev",
+      "topicId": "topic-support-sla",
+      "datasetVersion": "3.0.0",
+      "query": "When is a written incident summary delivered?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000015", "marker": "written summary follows within two business days", "grade": 3 }
+      ]
+    },
+    {
+      "id": "dev-support-p3",
+      "kind": "answerable",
+      "tags": ["factual", "support", "priority"],
+      "split": "dev",
+      "topicId": "topic-support-sla",
+      "datasetVersion": "3.0.0",
+      "query": "How fast must a priority three request receive a first response?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000015", "marker": "Priority three requests receive a first response within three business days", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-billing-starter",
+      "kind": "answerable",
+      "tags": ["factual", "billing", "plan"],
+      "split": "test",
+      "topicId": "topic-billing",
+      "datasetVersion": "3.0.0",
+      "query": "What does the Starter plan include each month?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000017", "marker": "twenty-five documents and one hundred questions", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-billing-team-price",
+      "kind": "exact-identifier",
+      "tags": ["exact-identifier", "billing", "price"],
+      "split": "test",
+      "topicId": "topic-billing",
+      "datasetVersion": "3.0.0",
+      "query": "How much does the Team plan cost per user per month?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000017", "marker": "Team plan costs twenty US dollars per user per month", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-billing-overage",
+      "kind": "answerable",
+      "tags": ["factual", "billing", "overage"],
+      "split": "test",
+      "topicId": "topic-billing",
+      "datasetVersion": "3.0.0",
+      "query": "How much are overage questions billed?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000017", "marker": "two US dollars per one thousand questions", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-billing-crosschunk-quota-downgrade",
+      "kind": "cross-chunk",
+      "tags": ["cross-chunk", "billing", "quota"],
+      "split": "test",
+      "topicId": "topic-billing",
+      "datasetVersion": "3.0.0",
+      "query": "How do monthly quotas behave and when do downgrades apply?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000017", "marker": "Monthly quotas do not roll over", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000017", "marker": "Downgrades take effect at the end", "grade": 2 }
+      ]
+    },
+    {
+      "id": "test-billing-crossdoc-invoices",
+      "kind": "cross-document",
+      "tags": ["cross-document", "billing", "invoice"],
+      "split": "test",
+      "topicId": "topic-billing",
+      "datasetVersion": "3.0.0",
+      "query": "Where are invoices downloaded and what improvement is recommended for exports?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000017", "marker": "Invoices are available from Billing > Invoices", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000018", "marker": "usage-window column to the invoice export", "grade": 2 }
+      ]
+    },
+    {
+      "id": "test-billing-failed-payment",
+      "kind": "answerable",
+      "tags": ["factual", "billing", "payment"],
+      "split": "test",
+      "topicId": "topic-billing",
+      "datasetVersion": "3.0.0",
+      "query": "What happens to a workspace after a failed payment?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000017", "marker": "read-only until the invoice is settled", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-billing-conflict-rollover",
+      "kind": "conflicting-evidence",
+      "tags": ["conflicting-evidence", "billing", "quota"],
+      "split": "test",
+      "topicId": "topic-billing",
+      "datasetVersion": "3.0.0",
+      "query": "Do monthly quotas roll over?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000017", "marker": "Monthly quotas do not roll over", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000018", "marker": "carried unused questions into the next month", "grade": 3 }
+      ],
+      "notes": "The policy forbids rollover, while the audit records a manual exception."
+    },
+    {
+      "id": "test-billing-ambiguous-charges",
+      "kind": "ambiguous",
+      "tags": ["ambiguous", "billing", "discount"],
+      "split": "test",
+      "topicId": "topic-billing",
+      "datasetVersion": "3.0.0",
+      "query": "What discounts and overage charges apply?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000017", "marker": "Annual billing saves two months", "grade": 2 },
+        { "documentId": "d3000000-0000-4000-8000-000000000017", "marker": "Overage documents are billed at five US dollars", "grade": 2 }
+      ]
+    },
+    {
+      "id": "test-billing-similar-overage-documents",
+      "kind": "similar-terminology",
+      "tags": ["similar-terminology", "billing", "overage"],
+      "split": "test",
+      "topicId": "topic-billing",
+      "datasetVersion": "3.0.0",
+      "query": "How are overage documents billed?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000017", "marker": "Overage documents are billed at five US dollars per one thousand documents", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-billing-unanswerable-stock",
+      "kind": "unanswerable",
+      "tags": ["unanswerable", "absence", "finance"],
+      "split": "test",
+      "topicId": "topic-billing",
+      "datasetVersion": "3.0.0",
+      "query": "What is the market value of a single Atlas share today?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["current stock price", "share price"],
+      "notes": "The corpus contains no market data."
+    },
+    {
+      "id": "test-billing-insufficient-refund",
+      "kind": "insufficient-evidence",
+      "tags": ["insufficient-evidence", "billing", "refund"],
+      "split": "test",
+      "topicId": "topic-billing",
+      "datasetVersion": "3.0.0",
+      "query": "What is the refund policy for annual plans?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["refund policy", "refund window"],
+      "notes": "The billing policy discusses downgrades but not refunds."
+    },
+    {
+      "id": "test-retention-deletion",
+      "kind": "answerable",
+      "tags": ["factual", "retention", "deletion"],
+      "split": "test",
+      "topicId": "topic-data-retention",
+      "datasetVersion": "3.0.0",
+      "query": "How quickly are deletion requests processed?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000019", "marker": "processed within thirty days", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-retention-audit-log",
+      "kind": "exact-identifier",
+      "tags": ["exact-identifier", "retention", "audit-log"],
+      "split": "test",
+      "topicId": "topic-data-retention",
+      "datasetVersion": "3.0.0",
+      "query": "How long are audit log entries retained?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000019", "marker": "Audit log entries are retained for one year", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-retention-encryption",
+      "kind": "answerable",
+      "tags": ["factual", "retention", "encryption"],
+      "split": "test",
+      "topicId": "topic-data-retention",
+      "datasetVersion": "3.0.0",
+      "query": "Which algorithm encrypts customer documents at rest?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000019", "marker": "AES-256", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-retention-crosschunk-windows",
+      "kind": "cross-chunk",
+      "tags": ["cross-chunk", "retention", "backup"],
+      "split": "test",
+      "topicId": "topic-data-retention",
+      "datasetVersion": "3.0.0",
+      "query": "How long do deletion and backup retention windows last?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000019", "marker": "Deletion requests are processed within thirty days", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000019", "marker": "retained for thirty-five days", "grade": 2 }
+      ]
+    },
+    {
+      "id": "test-retention-crossdoc-backups",
+      "kind": "cross-document",
+      "tags": ["cross-document", "retention", "backup"],
+      "split": "test",
+      "topicId": "topic-data-retention",
+      "datasetVersion": "3.0.0",
+      "query": "What happens to backup copies after a deletion request?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000019", "marker": "backup retention window expires", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000020", "marker": "backup copies expired on schedule after thirty-five days", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-retention-conflict-window",
+      "kind": "conflicting-evidence",
+      "tags": ["conflicting-evidence", "retention", "backup"],
+      "split": "test",
+      "topicId": "topic-data-retention",
+      "datasetVersion": "3.0.0",
+      "query": "How long are backup copies retained when a lifecycle rule is missing?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000019", "marker": "retained for thirty-five days", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000020", "marker": "retained objects for forty-five days", "grade": 3 }
+      ],
+      "notes": "The policy states thirty-five days, while the audit found a legacy bucket at forty-five days."
+    },
+    {
+      "id": "test-retention-ambiguous-after-deletion",
+      "kind": "ambiguous",
+      "tags": ["ambiguous", "retention", "deletion"],
+      "split": "test",
+      "topicId": "topic-data-retention",
+      "datasetVersion": "3.0.0",
+      "query": "How long does customer data remain after deletion?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000019", "marker": "Deletion requests are processed within thirty days", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000019", "marker": "Backups are encrypted with separate keys and retained for thirty-five days", "grade": 2 }
+      ]
+    },
+    {
+      "id": "test-retention-similar-legal-hold",
+      "kind": "similar-terminology",
+      "tags": ["similar-terminology", "retention", "legal-hold"],
+      "split": "test",
+      "topicId": "topic-data-retention",
+      "datasetVersion": "3.0.0",
+      "query": "What happens to data under a legal hold?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000019", "marker": "Legal holds override normal deletion", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-retention-region",
+      "kind": "answerable",
+      "tags": ["factual", "retention", "region"],
+      "split": "test",
+      "topicId": "topic-data-retention",
+      "datasetVersion": "3.0.0",
+      "query": "In which regions can customer data be stored?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000019", "marker": "United States or the European Union", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-retention-unanswerable-address",
+      "kind": "unanswerable",
+      "tags": ["unanswerable", "absence", "company"],
+      "split": "test",
+      "topicId": "topic-data-retention",
+      "datasetVersion": "3.0.0",
+      "query": "Which street address is listed for the Atlas headquarters building?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["headquarters street address", "office address"],
+      "notes": "No office address is present in the corpus."
+    },
+    {
+      "id": "test-retention-insufficient-workspace",
+      "kind": "insufficient-evidence",
+      "tags": ["insufficient-evidence", "retention", "workspace"],
+      "split": "test",
+      "topicId": "topic-data-retention",
+      "datasetVersion": "3.0.0",
+      "query": "How long is a deleted workspace retained before permanent removal?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["deleted workspace retention", "workspace deletion grace period"],
+      "notes": "The policy covers documents and backups but not workspace deletion."
+    },
+    {
+      "id": "test-obs-log-fields",
+      "kind": "answerable",
+      "tags": ["factual", "observability", "logging"],
+      "split": "test",
+      "topicId": "topic-observability",
+      "datasetVersion": "3.0.0",
+      "query": "Which identifiers appear in structured API logs?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000021", "marker": "include request_id, workspace_id, route, status, and duration_ms", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-obs-span-names",
+      "kind": "exact-identifier",
+      "tags": ["exact-identifier", "observability", "spans"],
+      "split": "test",
+      "topicId": "topic-observability",
+      "datasetVersion": "3.0.0",
+      "query": "What are the names of the retrieval latency spans?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000021", "marker": "retrieval.search and retrieval.rerank", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-obs-alert-threshold",
+      "kind": "answerable",
+      "tags": ["factual", "observability", "alert"],
+      "split": "test",
+      "topicId": "topic-observability",
+      "datasetVersion": "3.0.0",
+      "query": "How long must an elevated error rate persist before an alert fires?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000021", "marker": "Alerts fire after five minutes", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-obs-crosschunk-latency-alert",
+      "kind": "cross-chunk",
+      "tags": ["cross-chunk", "observability", "latency"],
+      "split": "test",
+      "topicId": "topic-observability",
+      "datasetVersion": "3.0.0",
+      "query": "What latency and error-rate thresholds trigger warnings or alerts?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000021", "marker": "Alerts fire after five minutes", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000021", "marker": "eight hundred milliseconds for ten minutes", "grade": 2 }
+      ]
+    },
+    {
+      "id": "test-obs-crossdoc-request-id",
+      "kind": "cross-document",
+      "tags": ["cross-document", "observability", "request-id"],
+      "split": "test",
+      "topicId": "topic-observability",
+      "datasetVersion": "3.0.0",
+      "query": "How is request_id used for correlation and what does it identify?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000021", "marker": "request_id is returned in error responses", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000022", "marker": "request_id identifies a single inbound request", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-obs-ambiguous-p95",
+      "kind": "ambiguous",
+      "tags": ["ambiguous", "observability", "latency"],
+      "split": "test",
+      "topicId": "topic-observability",
+      "datasetVersion": "3.0.0",
+      "query": "How is p95 latency reported?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000021", "marker": "p95 latency and error rate", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000022", "marker": "p95 estimate", "grade": 2 }
+      ]
+    },
+    {
+      "id": "test-obs-similar-trace-id",
+      "kind": "similar-terminology",
+      "tags": ["similar-terminology", "observability", "trace-id"],
+      "split": "test",
+      "topicId": "topic-observability",
+      "datasetVersion": "3.0.0",
+      "query": "Which identifier groups spans across services?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000022", "marker": "trace_id groups spans across services", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-obs-redaction",
+      "kind": "answerable",
+      "tags": ["factual", "observability", "redaction"],
+      "split": "test",
+      "topicId": "topic-observability",
+      "datasetVersion": "3.0.0",
+      "query": "What content must never appear in logs?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000021", "marker": "must not contain document text or raw API keys", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-obs-unanswerable-phone",
+      "kind": "unanswerable",
+      "tags": ["unanswerable", "absence", "support"],
+      "split": "test",
+      "topicId": "topic-observability",
+      "datasetVersion": "3.0.0",
+      "query": "How can I call the Atlas support team by telephone?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["support phone number", "telephone number"],
+      "notes": "The corpus contains no phone number."
+    },
+    {
+      "id": "test-obs-insufficient-audit-retention",
+      "kind": "insufficient-evidence",
+      "tags": ["insufficient-evidence", "observability", "retention"],
+      "split": "test",
+      "topicId": "topic-observability",
+      "datasetVersion": "3.0.0",
+      "query": "Are audit logs retained longer than one year?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["log retention exceeds one year", "audit log retention exceeds"],
+      "notes": "The runbook states one year but does not describe extended retention."
+    },
+    {
+      "id": "test-obs-telemetry-retention",
+      "kind": "answerable",
+      "tags": ["factual", "observability", "telemetry"],
+      "split": "test",
+      "topicId": "topic-observability",
+      "datasetVersion": "3.0.0",
+      "query": "How long are raw telemetry samples retained?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000022", "marker": "Retention of raw telemetry samples is seven days", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-export-formats",
+      "kind": "answerable",
+      "tags": ["factual", "export", "format"],
+      "split": "test",
+      "topicId": "topic-export-jobs",
+      "datasetVersion": "3.0.0",
+      "query": "Which output formats does batch export support?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000023", "marker": "CSV and NDJSON", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-export-size",
+      "kind": "exact-identifier",
+      "tags": ["exact-identifier", "export", "size"],
+      "split": "test",
+      "topicId": "topic-export-jobs",
+      "datasetVersion": "3.0.0",
+      "query": "What is the maximum size of a single export job?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000023", "marker": "up to fifty gigabytes", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-export-crosschunk-checkpoint-retention",
+      "kind": "cross-chunk",
+      "tags": ["cross-chunk", "export", "checkpoint"],
+      "split": "test",
+      "topicId": "topic-export-jobs",
+      "datasetVersion": "3.0.0",
+      "query": "How do export jobs resume and how long are artifacts retained?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000023", "marker": "persisted with a checkpoint", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000023", "marker": "retained for seven days", "grade": 2 }
+      ]
+    },
+    {
+      "id": "test-export-crossdoc-checkpoint",
+      "kind": "cross-document",
+      "tags": ["cross-document", "export", "checkpoint"],
+      "split": "test",
+      "topicId": "topic-export-jobs",
+      "datasetVersion": "3.0.0",
+      "query": "Should a stalled export job resume from its checkpoint or restart?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000023", "marker": "resume from the last checkpoint", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000024", "marker": "restart the job from the beginning", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-export-conflict-checkpoint",
+      "kind": "conflicting-evidence",
+      "tags": ["conflicting-evidence", "export", "checkpoint"],
+      "split": "test",
+      "topicId": "topic-export-jobs",
+      "datasetVersion": "3.0.0",
+      "query": "Is it safe to resume an export job from a checkpoint after a worker restart?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000023", "marker": "resume from the last checkpoint", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000024", "marker": "restart the job from the beginning", "grade": 3 }
+      ],
+      "notes": "The migration guide recommends resuming, while the runbook requires a full restart after worker replacement."
+    },
+    {
+      "id": "test-export-notifications",
+      "kind": "answerable",
+      "tags": ["factual", "export", "notification"],
+      "split": "test",
+      "topicId": "topic-export-jobs",
+      "datasetVersion": "3.0.0",
+      "query": "Who is notified when an export job finishes or fails?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000023", "marker": "Notifications are sent to the requesting user", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-export-ambiguous-format-size",
+      "kind": "ambiguous",
+      "tags": ["ambiguous", "export", "format"],
+      "split": "test",
+      "topicId": "topic-export-jobs",
+      "datasetVersion": "3.0.0",
+      "query": "What format and size limits apply to export jobs?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000023", "marker": "CSV and NDJSON output formats", "grade": 2 },
+        { "documentId": "d3000000-0000-4000-8000-000000000024", "marker": "above fifty gigabytes must be split", "grade": 2 }
+      ]
+    },
+    {
+      "id": "test-export-similar-legacy-endpoint",
+      "kind": "similar-terminology",
+      "tags": ["similar-terminology", "export", "endpoint"],
+      "split": "test",
+      "topicId": "topic-export-jobs",
+      "datasetVersion": "3.0.0",
+      "query": "Which endpoint remains available for small exports?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000023", "marker": "legacy synchronous endpoint remains available", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-export-unanswerable-founding",
+      "kind": "unanswerable",
+      "tags": ["unanswerable", "absence", "company"],
+      "split": "test",
+      "topicId": "topic-export-jobs",
+      "datasetVersion": "3.0.0",
+      "query": "Which calendar year marks the founding of Atlas?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["founded in", "founding year"],
+      "notes": "No founding date appears in the corpus."
+    },
+    {
+      "id": "test-export-insufficient-encryption",
+      "kind": "insufficient-evidence",
+      "tags": ["insufficient-evidence", "export", "encryption"],
+      "split": "test",
+      "topicId": "topic-export-jobs",
+      "datasetVersion": "3.0.0",
+      "query": "Which encryption algorithm protects export artifacts?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["export encryption algorithm", "AES-256 for exports"],
+      "notes": "The export documents do not state an artifact encryption algorithm."
+    },
+    {
+      "id": "test-export-retention",
+      "kind": "answerable",
+      "tags": ["factual", "export", "retention"],
+      "split": "test",
+      "topicId": "topic-export-jobs",
+      "datasetVersion": "3.0.0",
+      "query": "How long are completed export artifacts retained?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000023", "marker": "retained for seven days after completion", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-tenant-policy",
+      "kind": "answerable",
+      "tags": ["factual", "tenant-isolation", "filter"],
+      "split": "test",
+      "topicId": "topic-tenant-isolation",
+      "datasetVersion": "3.0.0",
+      "query": "What filter must every query apply before ranking?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000025", "marker": "filter by tenant_id before ranking", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-tenant-column",
+      "kind": "exact-identifier",
+      "tags": ["exact-identifier", "tenant-isolation", "schema"],
+      "split": "test",
+      "topicId": "topic-tenant-isolation",
+      "datasetVersion": "3.0.0",
+      "query": "Which column stores the tenant identifier?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000025", "marker": "tenant_id column is present", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-tenant-crosschunk-cache",
+      "kind": "cross-chunk",
+      "tags": ["cross-chunk", "tenant-isolation", "cache"],
+      "split": "test",
+      "topicId": "topic-tenant-isolation",
+      "datasetVersion": "3.0.0",
+      "query": "Where is tenant_id stored and what cache restriction applies?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000025", "marker": "tenant_id column is present", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000025", "marker": "forbids shared embedding caches", "grade": 2 }
+      ]
+    },
+    {
+      "id": "test-tenant-crossdoc-incident",
+      "kind": "cross-document",
+      "tags": ["cross-document", "tenant-isolation", "incident"],
+      "split": "test",
+      "topicId": "topic-tenant-isolation",
+      "datasetVersion": "3.0.0",
+      "query": "What happens on a cross-tenant identifier and what caused the April incident?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000025", "marker": "empty result rather than an error", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000026", "marker": "omitted the tenant_id filter", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-tenant-conflict-guarantee",
+      "kind": "conflicting-evidence",
+      "tags": ["conflicting-evidence", "tenant-isolation", "incident"],
+      "split": "test",
+      "topicId": "topic-tenant-isolation",
+      "datasetVersion": "3.0.0",
+      "query": "Are all queries guaranteed to apply tenant isolation?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000025", "marker": "Every query must filter by tenant_id", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000026", "marker": "export route omitted the tenant_id filter", "grade": 3 }
+      ],
+      "notes": "The policy states every query filters by tenant, while the incident records a route that did not."
+    },
+    {
+      "id": "test-tenant-ambiguous-filters",
+      "kind": "ambiguous",
+      "tags": ["ambiguous", "tenant-isolation", "filters"],
+      "split": "test",
+      "topicId": "topic-tenant-isolation",
+      "datasetVersion": "3.0.0",
+      "query": "How do document_id and conversation_id filters preserve isolation?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000025", "marker": "document_id filter must never widen visibility", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000025", "marker": "conversation_id filter must resolve only attachments owned", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-tenant-similar-cross-tenant",
+      "kind": "similar-terminology",
+      "tags": ["similar-terminology", "tenant-isolation", "identifier"],
+      "split": "test",
+      "topicId": "topic-tenant-isolation",
+      "datasetVersion": "3.0.0",
+      "query": "What does a cross-tenant document_id return?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000025", "marker": "Cross-tenant identifiers always return an empty result", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-tenant-remediation",
+      "kind": "answerable",
+      "tags": ["factual", "tenant-isolation", "remediation"],
+      "split": "test",
+      "topicId": "topic-tenant-isolation",
+      "datasetVersion": "3.0.0",
+      "query": "What remediation was added after the cross-tenant incident?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000026", "marker": "added the tenant_id predicate to the shared query builder", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-tenant-unanswerable-employees",
+      "kind": "unanswerable",
+      "tags": ["unanswerable", "absence", "company"],
+      "split": "test",
+      "topicId": "topic-tenant-isolation",
+      "datasetVersion": "3.0.0",
+      "query": "What is the total size of the Atlas workforce?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["number of employees", "employee count"],
+      "notes": "The corpus contains no employee counts."
+    },
+    {
+      "id": "test-tenant-insufficient-affected-count",
+      "kind": "insufficient-evidence",
+      "tags": ["insufficient-evidence", "tenant-isolation", "incident"],
+      "split": "test",
+      "topicId": "topic-tenant-isolation",
+      "datasetVersion": "3.0.0",
+      "query": "How many tenants were affected by the April cross-tenant incident?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["number of tenants affected", "total tenants affected"],
+      "notes": "The note says one tenant but does not provide a broader affected count."
+    },
+    {
+      "id": "test-tenant-audit-events",
+      "kind": "answerable",
+      "tags": ["factual", "tenant-isolation", "audit"],
+      "split": "test",
+      "topicId": "topic-tenant-isolation",
+      "datasetVersion": "3.0.0",
+      "query": "Which fields are recorded in tenant audit events?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000025", "marker": "Audit events record the actor, tenant_id, route, and target identifier", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-sso-protocols",
+      "kind": "answerable",
+      "tags": ["factual", "sso", "protocol"],
+      "split": "test",
+      "topicId": "topic-sso",
+      "datasetVersion": "3.0.0",
+      "query": "Which single sign-on protocols does Atlas support?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000027", "marker": "SAML two point zero and OpenID Connect", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-sso-metadata",
+      "kind": "exact-identifier",
+      "tags": ["exact-identifier", "sso", "metadata"],
+      "split": "test",
+      "topicId": "topic-sso",
+      "datasetVersion": "3.0.0",
+      "query": "What is the service provider metadata URL?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000027", "marker": "/api/sso/metadata", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-sso-entity-id",
+      "kind": "exact-identifier",
+      "tags": ["exact-identifier", "sso", "entity-id"],
+      "split": "test",
+      "topicId": "topic-sso",
+      "datasetVersion": "3.0.0",
+      "query": "What prefix must the SAML entity ID use?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000027", "marker": "urn:atlas:sso:", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-sso-crosschunk-certs-scim",
+      "kind": "cross-chunk",
+      "tags": ["cross-chunk", "sso", "certificate"],
+      "split": "test",
+      "topicId": "topic-sso",
+      "datasetVersion": "3.0.0",
+      "query": "How long do SSO certificates last and how is SCIM authenticated?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000027", "marker": "Certificates expire after three hundred sixty-five days", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000027", "marker": "SCIM provisioning uses a separate bearer token", "grade": 2 }
+      ]
+    },
+    {
+      "id": "test-sso-crossdoc-provisioning",
+      "kind": "cross-document",
+      "tags": ["cross-document", "sso", "provisioning"],
+      "split": "test",
+      "topicId": "topic-sso",
+      "datasetVersion": "3.0.0",
+      "query": "How are users provisioned just in time and with SCIM?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000027", "marker": "Just-in-time provisioning creates a member", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000028", "marker": "SCIM provisioning was enabled for twenty workspaces", "grade": 2 }
+      ]
+    },
+    {
+      "id": "test-sso-conflict-session",
+      "kind": "conflicting-evidence",
+      "tags": ["conflicting-evidence", "sso", "session"],
+      "split": "test",
+      "topicId": "topic-sso",
+      "datasetVersion": "3.0.0",
+      "query": "What is the SSO session lifetime?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000027", "marker": "SSO sessions expire after eight hours by default", "grade": 3 },
+        { "documentId": "d3000000-0000-4000-8000-000000000028", "marker": "twelve hours in one legacy workspace", "grade": 3 }
+      ],
+      "notes": "The API notes document eight hours, while the audit observed a legacy workspace at twelve hours."
+    },
+    {
+      "id": "test-sso-ambiguous-prevalence",
+      "kind": "ambiguous",
+      "tags": ["ambiguous", "sso", "protocol"],
+      "split": "test",
+      "topicId": "topic-sso",
+      "datasetVersion": "3.0.0",
+      "query": "Which SSO protocol is most common?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000027", "marker": "SAML two point zero and OpenID Connect", "grade": 2 },
+        { "documentId": "d3000000-0000-4000-8000-000000000028", "marker": "Thirty-two used SAML and eight used OpenID Connect", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-sso-similar-scim-token",
+      "kind": "similar-terminology",
+      "tags": ["similar-terminology", "sso", "scim"],
+      "split": "test",
+      "topicId": "topic-sso",
+      "datasetVersion": "3.0.0",
+      "query": "Which token authenticates SCIM provisioning?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000027", "marker": "SCIM provisioning uses a separate bearer token", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-sso-jit",
+      "kind": "answerable",
+      "tags": ["factual", "sso", "provisioning"],
+      "split": "test",
+      "topicId": "topic-sso",
+      "datasetVersion": "3.0.0",
+      "query": "When does just-in-time provisioning create a member?",
+      "relevance": [
+        { "documentId": "d3000000-0000-4000-8000-000000000027", "marker": "Just-in-time provisioning creates a member on first login", "grade": 3 }
+      ]
+    },
+    {
+      "id": "test-sso-unanswerable-colour",
+      "kind": "unanswerable",
+      "tags": ["unanswerable", "absence", "company"],
+      "split": "test",
+      "topicId": "topic-sso",
+      "datasetVersion": "3.0.0",
+      "query": "Which brand colour represents Atlas officially?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["official colour", "company color"],
+      "notes": "The corpus contains no brand colour."
+    },
+    {
+      "id": "test-sso-insufficient-pricing",
+      "kind": "insufficient-evidence",
+      "tags": ["insufficient-evidence", "sso", "pricing"],
+      "split": "test",
+      "topicId": "topic-sso",
+      "datasetVersion": "3.0.0",
+      "query": "How much does SSO add to the Team plan price?",
+      "expectNoAnswer": true,
+      "absentMarkers": ["SSO pricing", "cost of SSO"],
+      "notes": "The SSO documents do not state a price."
+    }
+  ]
+}

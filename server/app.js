@@ -36,6 +36,7 @@ import { createSearchService } from './search/searchService.js';
 import { createRetrievalRouter } from './retrieval/routes.js';
 import { createRetrievalConfig } from './retrieval/config.js';
 import { createRetrievalService } from './retrieval/retrievalService.js';
+import { resolveAnswerabilityMode } from './retrieval/answerabilityConfig.js';
 import { verifyDatabaseConnection } from './db.js';
 import { authHandler, authMiddleware } from './auth.js';
 import { resolveCorsOptions } from './security/cors.js';
@@ -56,6 +57,8 @@ const app = express();
 app.set('trust proxy', 1);
 const generationConfig = createGenerationConfig();
 const retrievalConfig = createRetrievalConfig();
+const answerabilityMode = resolveAnswerabilityMode(process.env.ANSWERABILITY_MODE);
+const onAnswerabilityTelemetry = (event) => console.log('[atlas-answerability]', event);
 const storageProvider = new LocalStorageProvider();
 const pool = getPool();
 const documentsRepository = new DocumentsRepository(pool);
@@ -129,7 +132,9 @@ const generationService = createGenerationService({
   maxTopK: 12,
   defaultSimilarityThreshold: generationConfig.retrievalSimilarityThreshold,
   temperature: generationConfig.temperature,
-  maxTokens: generationConfig.maxTokens
+  maxTokens: generationConfig.maxTokens,
+  answerabilityMode,
+  onAnswerabilityTelemetry
 });
 const chatService = createChatService({
   conversationRepository,
@@ -141,7 +146,9 @@ const chatService = createChatService({
   chunkService,
   historyLimit: 6,
   retrievalTopK: generationConfig.retrievalTopK,
-  similarityThreshold: generationConfig.retrievalSimilarityThreshold
+  similarityThreshold: generationConfig.retrievalSimilarityThreshold,
+  answerabilityMode,
+  onAnswerabilityTelemetry
 });
 
 app.use(helmet());

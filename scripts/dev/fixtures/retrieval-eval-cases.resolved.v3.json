@@ -1,0 +1,2242 @@
+[
+  {
+    "id": "dev-auth-header",
+    "kind": "answerable",
+    "query": "How must an API key be sent with each request?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000001",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-auth-personal-expiry",
+    "kind": "answerable",
+    "query": "When do personal API keys expire by default?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000001",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-auth-service-expiry",
+    "kind": "answerable",
+    "query": "How long are service account keys valid?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000001",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-auth-prefix",
+    "kind": "exact-identifier",
+    "query": "Which prefix marks a production API key?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000001",
+        "chunkIndex": 3,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-auth-status-codes",
+    "kind": "answerable",
+    "query": "Which status code means a key is missing versus missing a scope?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000001",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-auth-rotation-overlap",
+    "kind": "cross-chunk",
+    "query": "What is the normal key rotation overlap window and how does emergency rotation differ?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000002",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000002",
+        "chunkIndex": 2,
+        "grade": 2
+      }
+    ]
+  },
+  {
+    "id": "dev-auth-revocation",
+    "kind": "cross-document",
+    "query": "What happens when a key is revoked and what should be done if compromise is suspected?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000001",
+        "chunkIndex": 2,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000002",
+        "chunkIndex": 2,
+        "grade": 2
+      }
+    ]
+  },
+  {
+    "id": "dev-auth-key-types-ambiguous",
+    "kind": "ambiguous",
+    "query": "What permissions apply to an API key?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000001",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-auth-personal-scope",
+    "kind": "similar-terminology",
+    "query": "Which permissions does a personal key inherit?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000001",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-auth-unanswerable-key-value",
+    "kind": "unanswerable",
+    "query": "What is the full value of an existing production API key?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "dev-rate-quota",
+    "kind": "answerable",
+    "query": "What is the default request quota per workspace?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000003",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-rate-burst",
+    "kind": "answerable",
+    "query": "How much burst allowance is available for short spikes?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000003",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-rate-headers",
+    "kind": "exact-identifier",
+    "query": "Which headers report remaining quota and reset time?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000003",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-rate-spikes-and-batch",
+    "kind": "cross-chunk",
+    "query": "How are short spikes and batch ingestion counted against the rate limit?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000003",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000003",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-rate-incident-crossdoc",
+    "kind": "cross-document",
+    "query": "What was the temporary quota during the February rate limit incident compared with the default?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000003",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000004",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-rate-conflict-default",
+    "kind": "conflicting-evidence",
+    "query": "What is the default requests-per-minute quota?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000003",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000004",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-rate-region-ambiguous",
+    "kind": "ambiguous",
+    "query": "What quota applies to short traffic spikes in the affected region?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000003",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000004",
+        "chunkIndex": 1,
+        "grade": 2
+      }
+    ]
+  },
+  {
+    "id": "dev-rate-unanswerable-stock",
+    "kind": "unanswerable",
+    "query": "What is Atlas's current stock price?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "dev-rate-insufficient-window",
+    "kind": "insufficient-evidence",
+    "query": "What is the exact sliding-window duration in seconds?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "dev-rate-batch",
+    "kind": "answerable",
+    "query": "How is batch ingestion counted toward quota?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000003",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-webhook-https",
+    "kind": "answerable",
+    "query": "Are plain HTTP webhook targets accepted?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000005",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-webhook-signature",
+    "kind": "answerable",
+    "query": "How are webhook payload signatures computed?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000005",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-webhook-header",
+    "kind": "exact-identifier",
+    "query": "Which header carries the webhook signature?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000005",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-webhook-retry-timeout",
+    "kind": "cross-chunk",
+    "query": "How many retry attempts occur and how long does each attempt wait?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000005",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000005",
+        "chunkIndex": 2,
+        "grade": 2
+      }
+    ]
+  },
+  {
+    "id": "dev-webhook-crossdoc-signing",
+    "kind": "cross-document",
+    "query": "How should a consumer verify a webhook signature and which payload should be used?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000005",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000006",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-webhook-idempotent",
+    "kind": "answerable",
+    "query": "What must webhook handlers do because delivery is at least once?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000005",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-webhook-disable",
+    "kind": "answerable",
+    "query": "When does Atlas disable a webhook endpoint?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000005",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-webhook-replay-window",
+    "kind": "answerable",
+    "query": "How old can a webhook timestamp be before a consumer rejects it?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000006",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-webhook-ambiguous-windows",
+    "kind": "ambiguous",
+    "query": "What retry and rotation windows apply to webhook delivery?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000005",
+        "chunkIndex": 1,
+        "grade": 2
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000006",
+        "chunkIndex": 1,
+        "grade": 2
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000006",
+        "chunkIndex": 2,
+        "grade": 2
+      }
+    ]
+  },
+  {
+    "id": "dev-webhook-unanswerable-address",
+    "kind": "unanswerable",
+    "query": "What is the street address of the Atlas headquarters?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "dev-webhook-insufficient-tls",
+    "kind": "insufficient-evidence",
+    "query": "Which minimum TLS version must webhook endpoints support?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "dev-ingest-formats",
+    "kind": "answerable",
+    "query": "Which document formats can Atlas ingest?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000007",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-ingest-chunk-size",
+    "kind": "answerable",
+    "query": "What chunk size range is allowed during ingestion?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000007",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-ingest-overlap",
+    "kind": "answerable",
+    "query": "What is the maximum chunk overlap percentage?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000007",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-ingest-limits",
+    "kind": "exact-identifier",
+    "query": "What are the per-file and per-workspace ingestion limits?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000007",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-ingest-crosschunk",
+    "kind": "cross-chunk",
+    "query": "What is the per-document chunk cap and how long do failed ingestions remain visible?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000007",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000007",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-ingest-crossdoc-reindex",
+    "kind": "cross-document",
+    "query": "What is preserved during reindexing and is there an extra charge?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000007",
+        "chunkIndex": 2,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000008",
+        "chunkIndex": 1,
+        "grade": 2
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000008",
+        "chunkIndex": 2,
+        "grade": 2
+      }
+    ]
+  },
+  {
+    "id": "dev-ingest-ambiguous-chunk-target",
+    "kind": "ambiguous",
+    "query": "What chunk size should be used after migration?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000007",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000008",
+        "chunkIndex": 1,
+        "grade": 2
+      }
+    ]
+  },
+  {
+    "id": "dev-ingest-similar-overlap",
+    "kind": "similar-terminology",
+    "query": "What is the maximum overlap as a share of chunk size?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000007",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-ingest-unanswerable-founding",
+    "kind": "unanswerable",
+    "query": "In what year was Atlas founded?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "dev-ingest-insufficient-reindex-duration",
+    "kind": "insufficient-evidence",
+    "query": "How long does a full workspace reindex take?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "dev-search-modes",
+    "kind": "answerable",
+    "query": "Which ranking modes does the Search API expose?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000009",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-search-topk",
+    "kind": "exact-identifier",
+    "query": "What is the allowed range for topK?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000009",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-search-score-threshold",
+    "kind": "answerable",
+    "query": "What does score_threshold filter?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000009",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-search-filters-fusion",
+    "kind": "cross-chunk",
+    "query": "When are filters applied and what is the default fusion_k?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000009",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000009",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-search-crossdoc-embedding",
+    "kind": "cross-document",
+    "query": "How does the active embedding space affect search results and troubleshooting?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000009",
+        "chunkIndex": 2,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000010",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-search-ambiguous-scores",
+    "kind": "ambiguous",
+    "query": "What score should be used to compare dense and hybrid results?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000009",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-search-similar-fusion-k",
+    "kind": "similar-terminology",
+    "query": "What is the default number of candidates fused in hybrid search?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000009",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-search-unanswerable-phone",
+    "kind": "unanswerable",
+    "query": "What is the Atlas support phone number?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "dev-search-insufficient-cache",
+    "kind": "insufficient-evidence",
+    "query": "What is the query embedding cache TTL?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "dev-search-empty-results",
+    "kind": "answerable",
+    "query": "Why might a search return no results after a successful ingestion?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000010",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-search-timeout",
+    "kind": "answerable",
+    "query": "What can reduce a 504 gateway timeout on search?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000010",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-embed-local-dimensions",
+    "kind": "answerable",
+    "query": "How many dimensions does the local BGE model produce?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000011",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-embed-hosted-dimensions",
+    "kind": "answerable",
+    "query": "How many dimensions does the Voyage large context model produce?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000011",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-embed-space-id",
+    "kind": "exact-identifier",
+    "query": "What is the local evaluation embedding space identifier?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000011",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-embed-normalization-reports",
+    "kind": "cross-chunk",
+    "query": "Why are vectors normalized and what must reports name?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000011",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000011",
+        "chunkIndex": 2,
+        "grade": 2
+      }
+    ]
+  },
+  {
+    "id": "dev-embed-crossdoc-provenance",
+    "kind": "cross-document",
+    "query": "How are chunks with unknown provenance handled under strict policy and override?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000011",
+        "chunkIndex": 2,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000012",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-embed-conflict-provenance",
+    "kind": "conflicting-evidence",
+    "query": "Can legacy unknown-provenance chunks be retrieved during migration?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000011",
+        "chunkIndex": 2,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000012",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-embed-ambiguous-model",
+    "kind": "ambiguous",
+    "query": "Which embedding model should production use?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000011",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-embed-similar-space-field",
+    "kind": "similar-terminology",
+    "query": "What field records which embedding model produced a vector?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000011",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-embed-backfill",
+    "kind": "answerable",
+    "query": "What is required when changing embedding models?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000011",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000011",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-embed-unanswerable-employees",
+    "kind": "unanswerable",
+    "query": "How many employees work at Atlas worldwide?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "dev-embed-insufficient-cost",
+    "kind": "insufficient-evidence",
+    "query": "What is the cost per million tokens for the Voyage large context model?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "dev-deploy-platforms",
+    "kind": "answerable",
+    "query": "Where are the API and web client deployed?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000013",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-deploy-migration-timing",
+    "kind": "answerable",
+    "query": "When do database migrations run during deployment?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000013",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-deploy-health",
+    "kind": "exact-identifier",
+    "query": "Which health endpoint reports database connectivity?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000013",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-deploy-crosschunk-rollback",
+    "kind": "cross-chunk",
+    "query": "What must happen before new API traffic starts and what is the rollback step?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000013",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000013",
+        "chunkIndex": 2,
+        "grade": 2
+      }
+    ]
+  },
+  {
+    "id": "dev-deploy-crossdoc-gate",
+    "kind": "cross-document",
+    "query": "What does the deployment process require before the new API serves traffic?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000013",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000014",
+        "chunkIndex": 1,
+        "grade": 2
+      }
+    ]
+  },
+  {
+    "id": "dev-deploy-conflict-order",
+    "kind": "conflicting-evidence",
+    "query": "Must database migrations complete before the new API serves traffic?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000013",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000014",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-deploy-similar-preview-db",
+    "kind": "similar-terminology",
+    "query": "Which database should a preview deployment use?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000013",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000013",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-deploy-ambiguous-checks",
+    "kind": "ambiguous",
+    "query": "What checks are required before a deployment?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000013",
+        "chunkIndex": 1,
+        "grade": 2
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000014",
+        "chunkIndex": 2,
+        "grade": 2
+      }
+    ]
+  },
+  {
+    "id": "dev-deploy-unanswerable-address",
+    "kind": "unanswerable",
+    "query": "What is the office address of Atlas?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "dev-deploy-insufficient-duration",
+    "kind": "insufficient-evidence",
+    "query": "How long does a production deployment take end to end?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "dev-deploy-secrets",
+    "kind": "answerable",
+    "query": "How are deployment secrets handled?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000013",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-support-p1",
+    "kind": "answerable",
+    "query": "What is the first-response target for a priority one incident?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000015",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-support-email",
+    "kind": "exact-identifier",
+    "query": "Which email address handles general support requests?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000015",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-support-crosschunk-p2-summary",
+    "kind": "cross-chunk",
+    "query": "What are the priority two response target and the post-incident summary deadline?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000015",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000015",
+        "chunkIndex": 2,
+        "grade": 2
+      }
+    ]
+  },
+  {
+    "id": "dev-support-crossdoc-security",
+    "kind": "cross-document",
+    "query": "Where do security reports go and how quickly were misrouted reports corrected?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000015",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000015",
+        "chunkIndex": 2,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000016",
+        "chunkIndex": 1,
+        "grade": 2
+      }
+    ]
+  },
+  {
+    "id": "dev-support-ambiguous-email",
+    "kind": "ambiguous",
+    "query": "Which email address should I use for a security issue?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000015",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000015",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-support-similar-p3",
+    "kind": "similar-terminology",
+    "query": "What is the first-response target for a priority three request?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000015",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-support-unanswerable-colour",
+    "kind": "unanswerable",
+    "query": "What is the company's official colour?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "dev-support-insufficient-weekend-p2",
+    "kind": "insufficient-evidence",
+    "query": "What is the priority two response target on weekends?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "dev-support-written-summary",
+    "kind": "answerable",
+    "query": "When is a written incident summary delivered?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000015",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "dev-support-p3",
+    "kind": "answerable",
+    "query": "How fast must a priority three request receive a first response?",
+    "split": "dev",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000015",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-billing-starter",
+    "kind": "answerable",
+    "query": "What does the Starter plan include each month?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000017",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-billing-team-price",
+    "kind": "exact-identifier",
+    "query": "How much does the Team plan cost per user per month?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000017",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-billing-overage",
+    "kind": "answerable",
+    "query": "How much are overage questions billed?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000017",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000017",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-billing-crosschunk-quota-downgrade",
+    "kind": "cross-chunk",
+    "query": "How do monthly quotas behave and when do downgrades apply?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000017",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000017",
+        "chunkIndex": 2,
+        "grade": 2
+      }
+    ]
+  },
+  {
+    "id": "test-billing-crossdoc-invoices",
+    "kind": "cross-document",
+    "query": "Where are invoices downloaded and what improvement is recommended for exports?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000017",
+        "chunkIndex": 2,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000018",
+        "chunkIndex": 2,
+        "grade": 2
+      }
+    ]
+  },
+  {
+    "id": "test-billing-failed-payment",
+    "kind": "answerable",
+    "query": "What happens to a workspace after a failed payment?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000017",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-billing-conflict-rollover",
+    "kind": "conflicting-evidence",
+    "query": "Do monthly quotas roll over?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000017",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000018",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-billing-ambiguous-charges",
+    "kind": "ambiguous",
+    "query": "What discounts and overage charges apply?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000017",
+        "chunkIndex": 1,
+        "grade": 2
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000017",
+        "chunkIndex": 2,
+        "grade": 2
+      }
+    ]
+  },
+  {
+    "id": "test-billing-similar-overage-documents",
+    "kind": "similar-terminology",
+    "query": "How are overage documents billed?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000017",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-billing-unanswerable-stock",
+    "kind": "unanswerable",
+    "query": "What is the market value of a single Atlas share today?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "test-billing-insufficient-refund",
+    "kind": "insufficient-evidence",
+    "query": "What is the refund policy for annual plans?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "test-retention-deletion",
+    "kind": "answerable",
+    "query": "How quickly are deletion requests processed?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000019",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-retention-audit-log",
+    "kind": "exact-identifier",
+    "query": "How long are audit log entries retained?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000019",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-retention-encryption",
+    "kind": "answerable",
+    "query": "Which algorithm encrypts customer documents at rest?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000019",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-retention-crosschunk-windows",
+    "kind": "cross-chunk",
+    "query": "How long do deletion and backup retention windows last?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000019",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000019",
+        "chunkIndex": 2,
+        "grade": 2
+      }
+    ]
+  },
+  {
+    "id": "test-retention-crossdoc-backups",
+    "kind": "cross-document",
+    "query": "What happens to backup copies after a deletion request?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000019",
+        "chunkIndex": 2,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000020",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-retention-conflict-window",
+    "kind": "conflicting-evidence",
+    "query": "How long are backup copies retained when a lifecycle rule is missing?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000019",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000019",
+        "chunkIndex": 2,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000020",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-retention-ambiguous-after-deletion",
+    "kind": "ambiguous",
+    "query": "How long does customer data remain after deletion?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000019",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-retention-similar-legal-hold",
+    "kind": "similar-terminology",
+    "query": "What happens to data under a legal hold?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000019",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-retention-region",
+    "kind": "answerable",
+    "query": "In which regions can customer data be stored?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000019",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-retention-unanswerable-address",
+    "kind": "unanswerable",
+    "query": "Which street address is listed for the Atlas headquarters building?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "test-retention-insufficient-workspace",
+    "kind": "insufficient-evidence",
+    "query": "How long is a deleted workspace retained before permanent removal?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "test-obs-log-fields",
+    "kind": "answerable",
+    "query": "Which identifiers appear in structured API logs?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000021",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-obs-span-names",
+    "kind": "exact-identifier",
+    "query": "What are the names of the retrieval latency spans?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000021",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-obs-alert-threshold",
+    "kind": "answerable",
+    "query": "How long must an elevated error rate persist before an alert fires?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000021",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-obs-crosschunk-latency-alert",
+    "kind": "cross-chunk",
+    "query": "What latency and error-rate thresholds trigger warnings or alerts?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000021",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000021",
+        "chunkIndex": 2,
+        "grade": 2
+      }
+    ]
+  },
+  {
+    "id": "test-obs-crossdoc-request-id",
+    "kind": "cross-document",
+    "query": "How is request_id used for correlation and what does it identify?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000021",
+        "chunkIndex": 2,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000022",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-obs-ambiguous-p95",
+    "kind": "ambiguous",
+    "query": "How is p95 latency reported?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000021",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000022",
+        "chunkIndex": 2,
+        "grade": 2
+      }
+    ]
+  },
+  {
+    "id": "test-obs-similar-trace-id",
+    "kind": "similar-terminology",
+    "query": "Which identifier groups spans across services?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000022",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-obs-redaction",
+    "kind": "answerable",
+    "query": "What content must never appear in logs?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000021",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-obs-unanswerable-phone",
+    "kind": "unanswerable",
+    "query": "How can I call the Atlas support team by telephone?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "test-obs-insufficient-audit-retention",
+    "kind": "insufficient-evidence",
+    "query": "Are audit logs retained longer than one year?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "test-obs-telemetry-retention",
+    "kind": "answerable",
+    "query": "How long are raw telemetry samples retained?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000022",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-export-formats",
+    "kind": "answerable",
+    "query": "Which output formats does batch export support?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000023",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-export-size",
+    "kind": "exact-identifier",
+    "query": "What is the maximum size of a single export job?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000023",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-export-crosschunk-checkpoint-retention",
+    "kind": "cross-chunk",
+    "query": "How do export jobs resume and how long are artifacts retained?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000023",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000023",
+        "chunkIndex": 2,
+        "grade": 2
+      }
+    ]
+  },
+  {
+    "id": "test-export-crossdoc-checkpoint",
+    "kind": "cross-document",
+    "query": "Should a stalled export job resume from its checkpoint or restart?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000023",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000024",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-export-conflict-checkpoint",
+    "kind": "conflicting-evidence",
+    "query": "Is it safe to resume an export job from a checkpoint after a worker restart?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000023",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000024",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-export-notifications",
+    "kind": "answerable",
+    "query": "Who is notified when an export job finishes or fails?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000023",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-export-ambiguous-format-size",
+    "kind": "ambiguous",
+    "query": "What format and size limits apply to export jobs?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000023",
+        "chunkIndex": 1,
+        "grade": 2
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000024",
+        "chunkIndex": 2,
+        "grade": 2
+      }
+    ]
+  },
+  {
+    "id": "test-export-similar-legacy-endpoint",
+    "kind": "similar-terminology",
+    "query": "Which endpoint remains available for small exports?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000023",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-export-unanswerable-founding",
+    "kind": "unanswerable",
+    "query": "Which calendar year marks the founding of Atlas?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "test-export-insufficient-encryption",
+    "kind": "insufficient-evidence",
+    "query": "Which encryption algorithm protects export artifacts?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "test-export-retention",
+    "kind": "answerable",
+    "query": "How long are completed export artifacts retained?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000023",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-tenant-policy",
+    "kind": "answerable",
+    "query": "What filter must every query apply before ranking?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000025",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-tenant-column",
+    "kind": "exact-identifier",
+    "query": "Which column stores the tenant identifier?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000025",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-tenant-crosschunk-cache",
+    "kind": "cross-chunk",
+    "query": "Where is tenant_id stored and what cache restriction applies?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000025",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000025",
+        "chunkIndex": 2,
+        "grade": 2
+      }
+    ]
+  },
+  {
+    "id": "test-tenant-crossdoc-incident",
+    "kind": "cross-document",
+    "query": "What happens on a cross-tenant identifier and what caused the April incident?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000025",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000025",
+        "chunkIndex": 2,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000026",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-tenant-conflict-guarantee",
+    "kind": "conflicting-evidence",
+    "query": "Are all queries guaranteed to apply tenant isolation?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000025",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000026",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-tenant-ambiguous-filters",
+    "kind": "ambiguous",
+    "query": "How do document_id and conversation_id filters preserve isolation?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000025",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-tenant-similar-cross-tenant",
+    "kind": "similar-terminology",
+    "query": "What does a cross-tenant document_id return?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000025",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000025",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-tenant-remediation",
+    "kind": "answerable",
+    "query": "What remediation was added after the cross-tenant incident?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000026",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-tenant-unanswerable-employees",
+    "kind": "unanswerable",
+    "query": "What is the total size of the Atlas workforce?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "test-tenant-insufficient-affected-count",
+    "kind": "insufficient-evidence",
+    "query": "How many tenants were affected by the April cross-tenant incident?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "test-tenant-audit-events",
+    "kind": "answerable",
+    "query": "Which fields are recorded in tenant audit events?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000025",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-sso-protocols",
+    "kind": "answerable",
+    "query": "Which single sign-on protocols does Atlas support?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000027",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-sso-metadata",
+    "kind": "exact-identifier",
+    "query": "What is the service provider metadata URL?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000027",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-sso-entity-id",
+    "kind": "exact-identifier",
+    "query": "What prefix must the SAML entity ID use?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000027",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-sso-crosschunk-certs-scim",
+    "kind": "cross-chunk",
+    "query": "How long do SSO certificates last and how is SCIM authenticated?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000027",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000027",
+        "chunkIndex": 2,
+        "grade": 2
+      }
+    ]
+  },
+  {
+    "id": "test-sso-crossdoc-provisioning",
+    "kind": "cross-document",
+    "query": "How are users provisioned just in time and with SCIM?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000027",
+        "chunkIndex": 2,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000028",
+        "chunkIndex": 1,
+        "grade": 2
+      }
+    ]
+  },
+  {
+    "id": "test-sso-conflict-session",
+    "kind": "conflicting-evidence",
+    "query": "What is the SSO session lifetime?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000027",
+        "chunkIndex": 2,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000028",
+        "chunkIndex": 1,
+        "grade": 3
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000028",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-sso-ambiguous-prevalence",
+    "kind": "ambiguous",
+    "query": "Which SSO protocol is most common?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000027",
+        "chunkIndex": 1,
+        "grade": 2
+      },
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000028",
+        "chunkIndex": 1,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-sso-similar-scim-token",
+    "kind": "similar-terminology",
+    "query": "Which token authenticates SCIM provisioning?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000027",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-sso-jit",
+    "kind": "answerable",
+    "query": "When does just-in-time provisioning create a member?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "relevance": [
+      {
+        "documentId": "d3000000-0000-4000-8000-000000000027",
+        "chunkIndex": 2,
+        "grade": 3
+      }
+    ]
+  },
+  {
+    "id": "test-sso-unanswerable-colour",
+    "kind": "unanswerable",
+    "query": "Which brand colour represents Atlas officially?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  },
+  {
+    "id": "test-sso-insufficient-pricing",
+    "kind": "insufficient-evidence",
+    "query": "How much does SSO add to the Team plan price?",
+    "split": "test",
+    "datasetVersion": "3.0.0",
+    "expectNoAnswer": true,
+    "maxSimilarity": null
+  }
+]

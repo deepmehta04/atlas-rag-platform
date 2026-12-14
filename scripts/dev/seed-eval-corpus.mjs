@@ -9,6 +9,7 @@ import { createEmbeddingProvider } from '../../server/embeddings/createEmbedding
 import { assertRuntimeConfigMatchesManifest } from '../../server/embeddings/embeddingManifest.js';
 import { resolveEmbeddingSpaceForProvider } from '../../server/embeddings/embeddingSpaces.js';
 import { resolveSafeEvalTarget, verifySafeEvalTarget } from './lib/safe-target.mjs';
+import { validateEvalPlan } from './lib/resolve-cases.mjs';
 
 /**
  * Seeds ONLY the new ("action": "seed") documents of the retrieval-evaluation
@@ -171,7 +172,15 @@ async function resolveCases(queryable, cases) {
 
   for (const testCase of cases) {
     if (testCase.expectNoAnswer) {
-      resolved.push({ id: testCase.id, kind: testCase.kind ?? null, query: testCase.query, expectNoAnswer: true });
+      resolved.push({
+        id: testCase.id,
+        kind: testCase.kind ?? null,
+        query: testCase.query,
+        ...(testCase.split ? { split: testCase.split } : {}),
+        ...(testCase.datasetVersion ? { datasetVersion: testCase.datasetVersion } : {}),
+        expectNoAnswer: true,
+        maxSimilarity: testCase.maxSimilarity ?? null
+      });
       continue;
     }
 
@@ -193,7 +202,14 @@ async function resolveCases(queryable, cases) {
       }
     }
 
-    resolved.push({ id: testCase.id, kind: testCase.kind ?? null, query: testCase.query, relevance: [...byChunk.values()] });
+    resolved.push({
+      id: testCase.id,
+      kind: testCase.kind ?? null,
+      query: testCase.query,
+      ...(testCase.split ? { split: testCase.split } : {}),
+      ...(testCase.datasetVersion ? { datasetVersion: testCase.datasetVersion } : {}),
+      relevance: [...byChunk.values()]
+    });
   }
 
   return resolved;
@@ -210,6 +226,7 @@ export async function seedEvalCorpus({ queryable, plan, userId, provider, space,
     throw new Error('Plan must contain "documents" and "cases" arrays.');
   }
 
+  validateEvalPlan(plan);
   const { seed, reuse } = planSeeding(plan);
   const embeddingRepository = new EmbeddingRepository(queryable);
 
