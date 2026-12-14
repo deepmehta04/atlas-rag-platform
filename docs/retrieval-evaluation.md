@@ -1,64 +1,109 @@
 # Retrieval evaluation and strategy comparison
 
-**Status: active.** The 20-case fixture has been seeded into a disposable local
-database and measured for dense, lexical, and hybrid retrieval. The tooling also
-supports fair BGE 384 vs Voyage 1024 provider comparison with offline budgeting.
-No Voyage or other paid API calls are required for the local strategy runs, and
-production databases are never targeted.
+**Status: active.** Atlas now has a versioned technical-documentation corpus, a
+dev/test split, multi-cutoff metrics, no-answer calibration, four controlled
+strategy configurations, and a reproducible report generator. All runs target a
+disposable local database. No production data, credentials, active model,
+embedding-space provenance, production threshold, or deployment configuration is
+changed by the evaluation tooling.
 
-The goal is a decision-quality comparison of **retrieval quality only** on a
-small synthetic fixture. It does not evaluate the answer-generation model, never
-prompts an LLM, and is not validated real-world performance. The generated
-reports include intentionally failing ambiguous/no-answer cases and are not
-pass/fail gates.
+The goal is decision-quality measurement of **retrieval quality only**. It does
+not evaluate answer generation, prompt an LLM, or prove production SLOs.
 
 ## 1. Fairness protocol
 
-The comparison is only meaningful if the two spaces differ **solely** in the
-embedding provider. Enforced by the tooling:
+A comparison is meaningful only when the variable under test is the retrieval
+configuration. The tooling enforces:
 
-- **Same corpus.** Both runs read the same documents and chunking.
-  `embedding-retrieval-eval` queries the baseline `chunks` table (BGE space) or
-  the `embedding_shadow_chunks` table filtered to one space (`--space`), but the
-  underlying documents and chunk boundaries are identical.
-- **Same queries and labels.** One `--cases` file is used for both runs, so the
-  query strings and relevance labels are byte-for-byte identical.
-- **Same settings.** `--top-k`, `--min-recall`, and `--no-answer-threshold` are
-  passed identically. Time is the only variable.
-- **No threshold leakage.** Cosine similarity is **not** comparable across
-  embedding spaces, so no-answer queries are never judged by an absolute cosine
-  cutoff. They are judged by whether the no-answer similarity distribution is
-  **separable** from the answerable one *within the same space* (see §4).
-- **One space per run.** A run fails if any retrieved row reports a space other
-  than the selected one (`allSingleSpace`), so a half-migrated table can never
-  produce a passing score.
+- **Same corpus.** A run reads one seeded corpus and one chunking configuration.
+- **Same queries and labels.** All configurations use the same resolved case
+  file; dev calibration and held-out reporting are separate splits.
+- **Same settings.** `--top-k`, `--k-values`, `--min-recall`, `--fusion-k`,
+  `--rerank`, and `--rerank-candidate-multiplier` are explicit in each report.
+- **One embedding space per run.** A run fails if any retrieved row reports a
+  space other than the selected one (`allSingleSpace`).
+- **No cross-space score comparison.** Cosine similarity is comparable only
+  within the reported embedding space. Reports always record `provider`, `space`,
+  and `spaceConfig`.
+- **No production threshold reuse for no-answer decisions.** The existing 0.50
+  retrieval threshold remains unchanged. The no-answer decision threshold is
+  calibrated on the dev split and applied only to held-out analysis.
 
 ## 2. Dataset
 
-The current staging fixture (`staging-retrieval-cases.resolved.json`) is too small
-(6 answerable + 1 unanswerable) and homogeneous for a decision. The proposed
-replacement is `scripts/dev/fixtures/retrieval-eval-plan.json`:
+The active fixture is:
 
-| Kind | Purpose | Proposed cases |
-| --- | --- | --- |
-| `answerable` | single-fact lookups with one clear answer | 10 |
+- Plan: `scripts/dev/fixtures/retrieval-eval-plan.v2.json`
+- Resolved cases: `scripts/dev/fixtures/retrieval-eval-cases.resolved.v2.json`
+- Dataset id/version: `atlas-retrieval-quality-v2` / `2.0.0`
+
+It contains 12 technical product documents, 65 unique queries, and exact text
+markers that resolve to concrete `(documentId, chunkIndex)` labels.
+
+| Kind | Purpose | Cases |
+| --- | --- | ---: |
+| `answerable` | single-fact lookups with one clear answer | 45 |
 | `ambiguous` | several defensible chunks/documents; graded relevance | 2 |
-| `cross-chunk` | answer needs two chunks of the same document | 2 |
-| `cross-document` | answer needs two different documents | 2 |
-| `unanswerable` | facts absent from the corpus (no-answer behaviour) | 4 |
+| `cross-chunk` | answer needs two chunks of the same document | 6 |
+| `cross-document` | answer needs two different documents | 4 |
+| `unanswerable` | facts absent from the corpus | 8 |
+
+Split summary: 37 dev cases and 28 held-out test cases. Queries and case ids are
+globally unique, so there is no duplicate-query leakage between splits. The v2
+split is query-disjoint, not topic-disjoint; documents and underlying topics can
+recur across dev and test. The v2 plan metadata uses older `topic-disjoint`
+wording, but validation only enforces query-disjointness. Do not use v2 for
+topic-generalisation claims; v3 enforces topic/document disjointness.
 
 Design rules:
 
-- Queries are written the way a user would ask, not copied from the source text.
-- Labels are attached by **exact text markers**, then resolved to concrete
-  `(documentId, chunkIndex)` pairs by `scripts/dev/lib/resolve-cases.mjs`. A
-  marker that no longer matches fails loudly, so labels cannot silently drift.
-- Relevance is **graded** (3 = directly answers, 1 = related). This lets nDCG
-  distinguish "found the right chunk" from "found a vaguely related one".
+- Queries are written the way a user would ask, not copied verbatim from text.
+- Labels are attached by exact markers, then resolved by
+  `scripts/dev/lib/resolve-cases.mjs`. Missing markers fail loudly.
+- `validateEvalPlan(plan, { requireSplits: true })` checks document ids, unique
+  case ids, unique queries, grades, marker presence, and dev/test coverage.
+- Resolved cases carry `split` and `datasetVersion`, so reports do not silently
+  mix dataset versions.
 
-The fixture is active (`"status": "active"`). `seed-eval-corpus.mjs` inserts only
-new documents and resolves markers against the database; `retrieval-eval.mjs`
-can budget entirely offline with `--plan`.
+The older 20-case fixture remains for historical comparison only. It is too
+small and homogeneous for acceptance decisions.
+
+### v3 dataset
+
+The v3 benchmark has been executed against a disposable local database:
+
+- Plan: `scripts/dev/fixtures/retrieval-eval-plan.v3.json`
+- Resolved cases: `scripts/dev/fixtures/retrieval-eval-cases.resolved.v3.json`
+- Manifest: `scripts/dev/fixtures/retrieval-eval-manifest.v3.json`
+- Dataset id/version: `atlas-retrieval-quality-v3` / `3.0.0`
+- Report: `reports/retrieval-eval/quality-validation-v3.json`
+
+It contains 150 synthetic questions and 28 synthetic documents: 84 dev and 66
+held-out. Topics, sources, and documents are disjoint across splits; dev is the
+only split allowed for threshold calibration. Coverage includes answerable
+factual, unanswerable, ambiguous, exact-identifier, cross-chunk, cross-document,
+similar-terminology, conflicting-evidence, and insufficient-evidence cases. The
+manifest records hashes, byte counts, split assignments, provenance, and safety
+metadata.
+
+The v3 run executed all four configurations but failed strict diagnostic quality
+bars in every configuration. The dense dev calibration selected threshold
+`0.6627` with balanced accuracy `75.8%`, FAR `26.7%`, and FRR `21.7%`. Held-out
+retrieval metrics were:
+
+| Configuration | Recall@5 | Recall@10 | nDCG@10 | MRR | FAR | FRR |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A: dense | 0.9259 | 0.9907 | 0.8413 | 0.8511 | 41.7% | 20.4% |
+| B: lexical | 0.9815 | 0.9907 | 0.8806 | 0.8657 | 100.0% | 0.0% |
+| C: hybrid RRF | 0.9722 | 1.0000 | 0.9173 | 0.9136 | 100.0% | 0.0% |
+| D: hybrid + rerank | 0.9846 | 0.9907 | 0.9306 | 0.9265 | 100.0% | 0.0% |
+
+The new answerability evaluator also remains uncalibrated and weak on held-out
+v3: balanced accuracy ranged from `53.3%` to `56.4%`, with binary FAR `75.0%` to
+`76.9%`. Conflicting-evidence cases were never classified as
+`CONFLICTING_EVIDENCE`; they were mostly labelled `ANSWERABLE` or
+`INSUFFICIENT_CONTEXT`. These are diagnostic results only; no production
+threshold or production answerability behavior changed.
 
 ## 3. Metrics
 
@@ -66,211 +111,229 @@ Computed per case by `scripts/dev/lib/retrieval-metrics.mjs` and aggregated as a
 macro average (each case weighted equally):
 
 - **Recall@k** — fraction of labelled relevant items present in the top *k*.
-- **Precision@k** — fraction of the top *k* that are relevant.
+- **Precision@k** — fraction of the top *k* that are relevant; divides by fixed
+  *k*, not by the number of returned rows.
 - **MRR** — reciprocal rank of the first relevant item.
 - **nDCG@k** — graded, rank-discounted gain normalised by the ideal ordering.
 - **Hit rate@k** — share of queries with at least one relevant item in the top *k*.
 
-Reported overall and **per kind**, so a win on easy factual lookups cannot hide a
-regression on cross-chunk or ambiguous queries against the `payload.tail` shape.
+The runner retrieves at the largest requested cutoff and reports metrics at
+`--k-values` (default `5,10,20`). Results are available overall and per `kind`,
+so a win on easy factual lookups cannot hide a regression on cross-chunk,
+cross-document, or ambiguous queries.
+
+Undefined metrics remain `null`; they are not converted to zero. MRR uses zero
+only when no relevant item appears in the returned window.
 
 ## 4. No-answer behaviour
 
-Because absolute cosine values are space-specific, no-answer quality is measured
-as **separability**:
+No-answer quality is measured as a binary abstention problem:
 
-- `maxNoAnswer` — highest top-1 similarity among unanswerable queries.
-- `minAnswerable` — lowest top-1 similarity among answerable queries.
-- `margin = minAnswerable − maxNoAnswer`; `separated = margin > 0`.
-- **False-positive rate** at an optional threshold (`--no-answer-threshold`): the
-  share of unanswerable queries whose top-1 *would* be accepted.
+- A score **below** the calibrated threshold is an abstention.
+- A score **at or above** the threshold is an answer.
 
-A space that "answers" no-answer queries is worse even if its Recall@k is higher,
-so separability and FPR are reported next to recall rather than folded into it.
+The benchmark calibrates the threshold on the dense dev split by maximizing
+balanced accuracy, then reports held-out:
 
-## 5. Retrieval quality ≠ generation quality
+- **FAR / false-acceptance rate** — unanswerable queries incorrectly answered.
+- **FRR / false-rejection rate** — answerable queries incorrectly abstained.
+- Accuracy, balanced accuracy, true abstain/accept counts, and top-1 separation
+  margin.
 
-This plan scores **only** whether the right chunks are retrieved. Answer
-faithfulness, hallucination, and citation quality belong to a separate evaluation
-that calls the generation model; mixing them makes a retrieval regression
-impossible to see. Keep the two tracks independent. A retrieval comparison here
-is a valid input to the provider decision on its own.
+The older `maxNoAnswer`, `minAnswerable`, `margin`, and `separated` fields remain
+for continuity. Lexical rank scores and dense cosine scores are not on the same
+scale, so no-answer results must be compared per configuration, not pooled.
 
-## 6. Token and cost budgeting (before any live call)
+## 5. Configurations
 
-Voyage usage is estimated **offline** before spending anything:
+`scripts/dev/retrieval-benchmark.mjs` runs four held-out configurations:
 
-1. Seed/resolve the corpus (offline resolve of the plan is also available):
-   `node scripts/dev/seed-eval-corpus.mjs --dry-run --database-url "$EVAL_DB_URL"`
-2. Print the request/token plan without touching the network or DB:
-   `node scripts/dev/embedding-retrieval-eval.mjs --plan --cases scripts/dev/fixtures/retrieval-eval-cases.resolved.json`
+| Configuration | Strategy | Rerank |
+| --- | --- | --- |
+| A | dense | off |
+| B | lexical | off |
+| C | hybrid RRF | off |
+| D | hybrid RRF | term-overlap |
 
-`--plan` uses a conservative ~4-characters-per-token heuristic
-(`scripts/dev/lib/token-estimate.mjs`) and reports query tokens, request count,
-and whether a corpus re-embed is included. It is **an estimate, not a
-measurement**; real usage comes from `VoyageProvider.getUsageSnapshot()` after a
-run.
+Dense and hybrid retrieval keep the existing 0.50 production threshold. The
+term-overlap reranker is deterministic and lexical, not a learned semantic
+reranker. A win for configuration D does not by itself justify changing the
+production default.
 
-To avoid re-embedding queries on repeat runs, pass a cache:
-`--query-cache <file.json>` maps `caseId → query vector`. Cached queries are
-reported (`cachedQueryVectors`) and cost nothing.
+## 6. Latency and resources
 
-Prefer offline / cached evaluation:
-- Use the baseline (`huggingface`/local) provider for repeat runs — zero API cost.
-- For Voyage, resolve and budget with `--plan` first, then run once with a query
-  cache and a small `--delay-ms` to respect rate limits.
+The harness records end-to-end retrieval latency per case plus stage timings
+emitted by `server/retrieval/retrievalService.js` through the opt-in `onStage`
+hook:
 
-## 7. Deterministic tests and fixtures
+- `dense` — query embedding plus vector search.
+- `lexical` — text search.
+- `fusion` — reciprocal-rank fusion.
+- `rerank` — deterministic reranking.
+
+Reports include mean, p50, p95, and max latency. Resource sections record Node
+process-level heap/RSS deltas and CPU microseconds. These are in-process local
+measurements, not OS-level peak RSS or a production SLO.
+
+## 7. Held-out tenant-isolation tests
+
+`tests/integration/retrieval-tenant-isolation.test.js` uses the disposable
+integration database harness and verifies adversarial cases across dense,
+lexical, and hybrid strategies:
+
+- Identical queries for different users never return the other tenant's chunk.
+- `conversationId` filters do not widen visibility to sibling documents.
+- `documentIds` filters do not widen visibility to other users or documents.
+- Unanswerable queries return only tenant-scoped neighbours.
+
+These tests never use `DATABASE_URL` and skip unless
+`ATLAS_BACKFILL_INTEGRATION_DATABASE_URL` points to a local disposable database.
+
+## 8. Token and cost budgeting
+
+Voyage usage is estimated offline before spending anything:
+
+```
+node scripts/dev/embedding-retrieval-eval.mjs --plan \
+  --cases scripts/dev/fixtures/retrieval-eval-cases.resolved.v2.json
+```
+
+`--plan` uses a conservative ~4-characters-per-token heuristic and performs no
+database or network access. It is an estimate, not a measurement. Live Voyage
+calls remain a separate, explicitly approved activity and are not part of the
+local quality benchmark.
+
+## 9. Deterministic tests and fixtures
 
 Pure modules are unit-tested with no I/O or network:
 
-- `tests/retrieval/retrieval-metrics.test.js` — relevance maps, Recall/MRR/nDCG,
-  and no-answer separability/FPR.
-- `tests/retrieval/token-estimate.test.js` — heuristic token accounting.
-- `tests/retrieval/resolve-cases.test.js` — marker resolution, legacy fixtures,
-  and a validation pass over the whole active plan fixture.
+- `tests/retrieval/retrieval-metrics.test.js` — relevance maps, multi-K metrics,
+  no-answer rates, and calibration.
+- `tests/retrieval/retrieval-evaluation.test.js` — case scoring, summaries, stage
+  latency, and abstention thresholds.
+- `tests/retrieval/eval-dataset.test.js` — v2 plan, resolved fixture integrity,
+  report hashes, split preservation, and diagnostic FAIL status.
+- `tests/retrieval/eval-dataset-v3.test.js` — v3 hashes, disjoint splits,
+  category coverage, absent-marker validation, and calibration metadata.
+- `tests/retrieval/answerability.test.js` — native score-kind preservation,
+  evidence sufficiency, conflicts, cross-chunk evidence, and shadow modes.
+- `tests/generation/answerability-strategy-regression.test.js` — score semantics,
+  empty results, the existing 0.50 boundary, and shadow telemetry.
+- `tests/chat/answerability-shadow-parity.test.js` — chat and streaming parity.
+- `tests/integration/retrieval-reranker-tenant-isolation.test.js` — reranked
+  dense/hybrid tenant isolation with adversarial decoys.
+- `tests/retrieval/retrieval-report.test.js` — markdown report rendering.
+- `tests/retrieval/resolve-cases.test.js` — marker resolution and legacy fixtures.
 - `tests/retrieval/rank-fusion.test.js`, `rerankers.test.js`,
-  `retrieval-config.test.js`, `retrieval-service.test.js`,
-  `retrieval-evaluation.test.js`, and `safe-target.test.js` — hybrid fusion,
-  reranking, config parsing, strategy orchestration, evaluation summaries, and
+  `retrieval-config.test.js`, `retrieval-service.test.js`, and
+  `safe-target.test.js` — fusion, reranking, config parsing, instrumentation, and
   disposable-target safety.
 
-These run under `node --test`. Synthetic data is also used by the disposable
-local evaluation fixture described below; the saved reports are synthetic and are
-not production benchmarks. Live evaluation requires a real corpus.
+## 10. How to run
 
-## 8. How to run a comparison
-
-All commands target a disposable local DB and never touch production.
+All commands below require a disposable local database. Never point
+`$EVAL_DB_URL` at staging or production.
 
 ```
-# 0. Create and bootstrap a disposable local DB from database/schema.sql. The
-#    plan marks four documents "action": "reuse"; they must already exist and be
-#    embedded (for example from scripts/dev/seed-staging-corpus.mjs against the
-#    same disposable DB) before step 1. seed-eval-corpus.mjs refuses to proceed
-#    if a reuse document is missing.
+EVAL_DB_URL='postgresql://<local-user>@localhost:5432/atlas_retrieval_eval_disposable_20261201_v2'
 
-# 1. Seed the evaluation corpus (adds only new "action": "seed" docs; reuses the
-#    existing embedded docs untouched when present; resolves labels against the DB)
-node scripts/dev/seed-eval-corpus.mjs --dry-run --database-url "$EVAL_DB_URL"
-node scripts/dev/seed-eval-corpus.mjs --database-url "$EVAL_DB_URL"
+# 1. Create an empty local database and apply the schema.
+createdb -h localhost -p 5432 -U <local-user> atlas_retrieval_eval_disposable_20261201_v2 2>/dev/null || true
+psql "$EVAL_DB_URL" -f database/schema.sql
 
-# 2. Compare dense, lexical, and hybrid without any paid API calls. The explicit
-#    user/space/document/fusion flags match the saved report metadata; omitting
-#    them changes the ranked pool.
-DOC_IDS='a1a1a1a1-1111-4111-8111-111111111111,b2b2b2b2-2222-4222-8222-222222222222,c3c3c3c3-3333-4333-8333-333333333333,d4d4d4d4-4444-4444-8444-444444444444,e5e5e5e5-5555-4555-8555-555555555555,f6f6f6f6-6666-4666-8666-666666666666'
-node scripts/dev/retrieval-eval.mjs --database-url "$EVAL_DB_URL" \
-  --cases scripts/dev/fixtures/retrieval-eval-cases.resolved.json \
-  --strategies dense,lexical,hybrid --top-k 5 --min-recall 1 --provider local \
-  --space bge-small-en-v1.5-mean-l2-int8-v1 --dimensions 384 --fusion-k 60 \
-  --rerank off --documents "$DOC_IDS" --user-id eval-user \
-  --out reports/retrieval-eval/local-strategy-comparison.json
+# 2. Seed the versioned corpus and regenerate resolved labels.
+node scripts/dev/seed-eval-corpus.mjs \
+  --database-url "$EVAL_DB_URL" \
+  --plan scripts/dev/fixtures/retrieval-eval-plan.v2.json \
+  --out scripts/dev/fixtures/retrieval-eval-cases.resolved.v2.json \
+  --user-id eval-user
 
-# 2a. Optional reranking comparison over the same fixed pool
-node scripts/dev/retrieval-eval.mjs --database-url "$EVAL_DB_URL" \
-  --cases scripts/dev/fixtures/retrieval-eval-cases.resolved.json \
-  --strategies dense,hybrid --top-k 5 --min-recall 1 --provider local \
-  --space bge-small-en-v1.5-mean-l2-int8-v1 --dimensions 384 --fusion-k 60 \
-  --rerank term-overlap --documents "$DOC_IDS" --user-id eval-user \
-  --out reports/retrieval-eval/local-rerank-comparison.json
+# 3. Run the full four-configuration benchmark. Dev calibrates no-answer;
+#    test produces the reported metrics.
+npm run eval:retrieval:benchmark -- \
+  --database-url "$EVAL_DB_URL" \
+  --cases scripts/dev/fixtures/retrieval-eval-cases.resolved.v2.json \
+  --plan-file scripts/dev/fixtures/retrieval-eval-plan.v2.json \
+  --user-id eval-user \
+  --provider local \
+  --space bge-small-en-v1.5-mean-l2-int8-v1 \
+  --dimensions 384 \
+  --fusion-k 60 \
+  --k-values 5,10,20 \
+  --out-json reports/retrieval-eval/quality-validation-v2.json \
+  --out-md reports/retrieval-eval/quality-validation-v2.md
 
-# 2b. Offline budget for the Voyage pass (no DB, no network)
-node scripts/dev/embedding-retrieval-eval.mjs --plan \
-  --cases scripts/dev/fixtures/retrieval-eval-cases.resolved.json
-
-# 3. Baseline space (BGE), no paid calls
-node scripts/dev/embedding-retrieval-eval.mjs --database-url "$EVAL_DB_URL" \
-  --provider local --source baseline --top-k 5 \
-  --cases scripts/dev/fixtures/retrieval-eval-cases.resolved.json \
-  --out reports/retrieval-eval/bge-baseline.json
-
-# 4. Voyage (billable, approved): migrate new docs, build a batched query cache,
-#    then evaluate with zero extra calls.
-node --env-file=.env scripts/dev/embedding-migration.mjs --apply --confirm-disposable \
-  --provider voyage --database-url "$EVAL_DB_URL"
-node --env-file=.env scripts/dev/voyage-query-cache.mjs \
-  --cases scripts/dev/fixtures/retrieval-eval-cases.resolved.json --out /tmp/voyage-query-cache.json
-node --env-file=.env scripts/dev/embedding-retrieval-eval.mjs --database-url "$EVAL_DB_URL" \
-  --provider voyage --source shadow --space voyage-4-lite-query-document-l2-1024-v1 \
-  --top-k 5 --query-cache /tmp/voyage-query-cache.json \
-  --cases scripts/dev/fixtures/retrieval-eval-cases.resolved.json \
-  --out reports/retrieval-eval/voyage.json
+# 4. Optional single-strategy comparison.
+node scripts/dev/retrieval-eval.mjs \
+  --database-url "$EVAL_DB_URL" \
+  --cases scripts/dev/fixtures/retrieval-eval-cases.resolved.v2.json \
+  --split test \
+  --strategies dense,lexical,hybrid \
+  --top-k 5 --k-values 5,10,20 --min-recall 1 \
+  --provider local \
+  --space bge-small-en-v1.5-mean-l2-int8-v1 \
+  --dimensions 384 \
+  --fusion-k 60 \
+  --user-id eval-user
 ```
 
-The migration tool only processes documents without a `completed` progress row
-for the target space, so reusing existing shadow embeddings is automatic. The
-baseline and Voyage runs must use identical `--cases`, `--top-k`, and
-`--min-recall` values. These report commands use explicit CLI flags; do not rely
-on `RETRIEVAL_*` environment defaults when reproducing them.
+`retrieval-eval.mjs --plan` remains available for offline budgeting. It performs
+no database or network access.
 
-## 9. Current evidence: local strategy comparison
+## 11. Saved evidence
 
-Measured on a disposable local database from the 20 resolved cases and the same
-6-document pool. Full detail is in
-`reports/retrieval-eval/local-strategy-comparison.json`.
+Current local reports:
 
-| Metric | Dense | Lexical | Hybrid (RRF) |
-| --- | ---: | ---: | ---: |
-| Recall@5 | 0.9281 | 0.9125 | 0.9281 |
-| Precision@5 | 0.2875 | 0.2625 | 0.2750 |
-| MRR | 0.9375 | 0.8750 | 0.9187 |
-| nDCG@5 | 0.9035 | 0.8692 | 0.9018 |
-| Hit@5 | 1.0 | 0.9375 | 1.0 |
-| Mean latency | 17.68 ms | 2.75 ms | 7.24 ms |
-| p95 latency | 8.53 ms | 3.45 ms | 8.12 ms |
-| No-answer separated | no (−0.1096) | no (0) | no (−0.0542) |
+- `reports/retrieval-eval/quality-validation-v2.json`
+- `reports/retrieval-eval/quality-validation-v2.md`
+- `reports/retrieval-eval/quality-validation-v3.json`
+- `reports/retrieval-eval/quality-validation-v3.md`
 
-These reports were regenerated after correcting Precision@k to divide by fixed
-*k* and preventing duplicate relevance labels from inflating nDCG. The dense
-Precision@5 value changed from the previously published 0.3521 to 0.2875; the
-reranked dense value changed from 0.3396 to 0.2750. Latency was remeasured, so it
-is not directly comparable to the earlier table.
+The JSON report is intentionally large because it keeps per-case evidence for
+diagnosing rank failures. Local execution metadata is retained only where it
+supports reproducibility: disposable target name, provider/space, tool settings,
+dataset hashes, resource deltas, and failure details. No credentials or
+production targets are included.
 
-Latency is measured per case with `performance.now()` around
-`retrievalService.retrieve` in `scripts/dev/retrieval-eval.mjs` (including query
-embedding for dense/hybrid); mean and p95 aggregate those case timings. Seeding,
-label resolution, report writing, and generation are excluded. These are local
-in-process timings, not a network SLO or production benchmark.
+The saved v2 run targeted a disposable local database with the local
+`bge-small-en-v1.5-mean-l2-int8-v1` space. It calibrated a dense dev threshold of
+`0.6388` (balanced accuracy `75.4%`) and reported four held-out configurations as
+diagnostic failures:
 
-Dense remains the strongest default on this fixture. Lexical uses OR semantics
-after punctuation sanitisation; adding that changed lexical Recall@5 from 0.525
-to 0.9125. Hybrid preserves dense recall and fixes the cross-document failures,
-but lowers precision/MRR because lexical noise enters the RRF candidate pool.
-`--rerank term-overlap` improves hybrid MRR to 0.9583 and nDCG@5 to 0.9091 in
-`reports/retrieval-eval/local-rerank-comparison.json`, but reduces Recall@5 to
-0.8938 and is therefore not the default. This is a deterministic lexical
-reranker, not a learned semantic reranker, so it does not establish general
-quality gains.
+| Configuration | Recall@10 | nDCG@10 | MRR | FAR | FRR |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A: dense | 1.0000 | 0.8722 | 0.8438 | 0.0% | 41.7% |
+| B: lexical | 0.9583 | 0.8844 | 0.8713 | 100.0% | 0.0% |
+| C: hybrid RRF | 1.0000 | 0.9257 | 0.9028 | 75.0% | 0.0% |
+| D: hybrid + rerank | 1.0000 | 0.9312 | 0.9097 | 50.0% | 0.0% |
 
-## 10. Provider evidence: BGE 384 vs Voyage 1024
+These are decision inputs, not acceptance; the no-answer threshold was calibrated
+only from the dense dev split, and lexical rank scores are not comparable to
+cosine scores. `test-deploy-rollback` also fails strict full-recall in every
+configuration because overlapping chunk labels require both duplicate chunks to
+be retrieved.
 
-The earlier fair provider comparison on the same 20 cases is in
-`reports/retrieval-eval/comparison.md`.
+Historical reports:
 
-| Metric | BGE (384-d) | Voyage (1024-d) |
-| --- | --- | --- |
-| Recall@5 | 0.9281 | 0.9594 |
-| Precision@5 | 0.2875 | 0.3000 |
-| MRR | 0.9375 | 0.9688 |
-| nDCG@5 | 0.9035 | 0.9447 |
-| Hit@5 | 1.0 | 1.0 |
-| No-answer separated | no (margin −0.1096) | no (margin −0.2939) |
+- `reports/retrieval-eval/local-strategy-comparison.json`
+- `reports/retrieval-eval/local-rerank-comparison.json`
+- `reports/retrieval-eval/comparison.md`
 
-Voyage is modestly ahead on graded/order metrics on this tiny fixture. Neither
-model separates answerable from unanswerable queries, so no fixed cosine
-threshold is usable. This is **not** sufficient to justify a production cutover;
-it is enough to proceed with the migration planning in
-`docs/voyage-production-migration-plan.md`.
+Historical reports target the older 20-case fixture and must not be used as
+acceptance evidence for `atlas-retrieval-quality-v2`.
 
-## 11. Open items
+## 12. Open items
 
-- Grow the corpus well beyond the 6-doc fixture before trusting the win margins.
-- Decide a `--top-k` and `--min-recall` acceptance bar per kind; the default bar
-  of 1.0 fails the deliberately ambiguous cases.
-- Decide how to reject unanswerable queries. Dense and hybrid top scores overlap
-  with answerable queries; lexical gives every query a top score of 1. The
-  deliberately unanswerable cases remain failures in the generated reports.
-- Tune hybrid fusion weights and rerank candidate thresholds before considering
-  hybrid as the default.
-- Confirm whether cross-document queries are in scope for the product's
-  single-document answer path before weighting them.
+- Decide acceptance bars per kind and cutoff; the default `--min-recall 1` is a
+  diagnostic bar, not a product SLO.
+- Improve or recalibrate the answerability heuristic before considering enforce
+  mode; v3 conflicting-evidence, insufficient-evidence, and unanswerable cases
+  remain weak, and binary false acceptance is high.
+- Decide whether overlapping chunk labels should be deduplicated or treated as
+  separate required evidence; `test-deploy-rollback` currently exposes this policy gap.
+- Treat the term-overlap reranker as a baseline only; a learned reranker would be
+  a separate architectural decision.
+- Keep Voyage shadow retrieval separate until its storage/path mismatch is
+  resolved and explicitly approved.
+- Do not change the production RAG gate from `0.50` based on cosine scores from a
+  different embedding space.

@@ -45,7 +45,8 @@
 - Top-K and similarity threshold limits (configurable, max 12)
 - Lexical full-text search with punctuation sanitisation and OR semantics
 - Dense/lexical/hybrid retrieval strategies with reciprocal rank fusion and optional term-overlap reranking
-- Reproducible 20-case retrieval evaluation and strategy comparison tooling; see
+- Reproducible 65-case v2 retrieval benchmark with dev/test splits, multi-K
+  metrics, no-answer calibration, stage latency, and resource deltas; see
   [`retrieval-evaluation.md`](./retrieval-evaluation.md)
 
 ### Chat and RAG
@@ -103,11 +104,14 @@
 - The `auth.js` sets `sameSite: "none"` with `secure: true`, which requires HTTPS — dev environment may have cookie compatibility issues
 
 ### Retrieval Tuning
-- Dense remains the default: measured Recall@5 0.9281, Precision@5 0.2875, MRR 0.9375, nDCG@5 0.9035 on the 20-case synthetic local fixture
-- These synthetic results are not validated real-world performance and do not establish universal superiority; see [`retrieval-evaluation.md`](./retrieval-evaluation.md)
-- Hybrid preserves recall but lowers precision/MRR with equal-weight RRF; fusion weights need tuning before defaulting to it
-- Deterministic term-overlap reranking improves hybrid ordering but reduces recall and needs candidate-threshold tuning
-- No strategy separates answerable from unanswerable queries by score; no-answer rejection remains an open design problem
+- The v2 benchmark uses 65 versioned technical queries with a 37-case dev split and 28 held-out test cases; see [`retrieval-evaluation.md`](./retrieval-evaluation.md)
+- Local held-out Recall@10 is 1.0000 for dense, hybrid RRF, and hybrid + rerank, and 0.9583 for lexical
+- Hybrid + rerank has the best held-out ranking in this local run: nDCG@10 0.9312 and MRR 0.9097, versus hybrid RRF 0.9257/0.9028 and dense 0.8722/0.8438
+- All four benchmark configurations currently fail diagnostic acceptance because no-answer separation remains unresolved and one answerable case fails strict full-recall under overlapping chunk labels
+- These local synthetic results are not production SLO evidence and do not establish universal superiority; see [`retrieval-evaluation.md`](./retrieval-evaluation.md)
+- Do not change the production RAG gate from 0.50 based on these reports; no-answer calibration, lexically scored abstention, Voyage shadow retrieval, and learned reranking remain separate decisions
+- `atlas-retrieval-quality-v3` was executed with 150 synthetic questions, 28 documents, dev/test topic/source/document disjointness, and dev-only calibration; all four configurations failed strict diagnostic bars, with hybrid + rerank leading ranking but answerability still weak; see [`retrieval-evaluation.md`](./retrieval-evaluation.md)
+- Strategy-aware answerability runs in `ANSWERABILITY_MODE=shadow` only; it emits telemetry without changing prompts, sources, fallback, streams, or the 0.50 gate; see [`answerability-design.md`](./answerability-design.md)
 
 ### Embedding Cutover Validation
 - The local provider is implemented with pinned Xenova ONNX artifacts, strict cache checks, and sanitized failures
