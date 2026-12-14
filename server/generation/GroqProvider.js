@@ -1,7 +1,6 @@
 import { GenerationProvider } from './GenerationProvider.js';
 import { ProviderError } from '../errors.js';
 import { fetchWithRetry } from '../http/fetchWithRetry.js';
-import { randomUUID } from 'node:crypto';
 
 export class GroqProvider extends GenerationProvider {
   constructor({ apiKey, model, baseUrl = 'https://api.groq.com/openai/v1' } = {}) {

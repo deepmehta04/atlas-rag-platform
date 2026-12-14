@@ -1,5 +1,4 @@
 import Tesseract from 'tesseract.js';
-import { ProviderError } from '../errors.js';
 
 export async function ocrPageImages(pageImages, { signal } = {}) {
   console.log('[OCR] creating Tesseract worker');

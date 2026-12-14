@@ -11,7 +11,7 @@ const CYCLE_INTERVAL = 2500;
 
 export function RetrievalTrace() {
   const [activeStep, setActiveStep] = useState(-1);
-  const [animating, setAnimating] = useState(false);
+  const [, setAnimating] = useState(false);
   const timerRef = useRef(null);
 
   useEffect(() => {

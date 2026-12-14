@@ -12,10 +12,12 @@
     "build": "npm run build:web",
     "build:web": "vite build --config web/vite.config.js",
     "start": "node server/index.js",
-    "lint": "echo \"Linting will be added after the first slice lands.\"",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "test": "node --test tests/**/*.test.js",
     "test:integration": "node --test tests/integration/*.test.js",
     "eval:retrieval": "node scripts/dev/retrieval-eval.mjs",
+    "eval:retrieval:benchmark": "node scripts/dev/retrieval-benchmark.mjs",
     "build:model": "node scripts/dev/embedding-artifacts.mjs --cache-dir ./model-cache --download",
     "postinstall": "node scripts/dev/postinstall-embedding-model.mjs"
   },
@@ -48,9 +50,12 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.20",
     "concurrently": "^9.1.2",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
     "postcss": "^8.5.1",
     "tailwindcss": "^3.4.17",
     "vite": "^6.0.11"

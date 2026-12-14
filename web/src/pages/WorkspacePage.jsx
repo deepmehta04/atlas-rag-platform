@@ -460,7 +460,6 @@ export function WorkspacePage() {
     );
   }, [documents.documents, documentSearch]);
 
-  const documentIdsSet = useMemo(() => new Set(chat.conversationDocuments.map((d) => d.id)), [chat.conversationDocuments]);
   const pendingAttachedDocuments = useMemo(
     () => pendingAttachmentDocuments({
       documentIds: pendingDocumentIds,

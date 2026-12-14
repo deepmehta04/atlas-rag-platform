@@ -149,8 +149,7 @@ export function useChat() {
       if (requestId !== conversationsRequestRef.current) return;
       setConversationsError(err instanceof Error ? err.message : 'Failed to load conversations');
     } finally {
-      if (requestId !== conversationsRequestRef.current) return;
-      if (!background) {
+      if (requestId === conversationsRequestRef.current && !background) {
         setConversationsLoading(false);
       }
     }
